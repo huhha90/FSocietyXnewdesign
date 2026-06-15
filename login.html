@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Вхід</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles/main.css"/>
+  <style>
+    body {
+      background: #050505;
+      display: flex; flex-direction:column;
+      min-height: 100vh;
+      position: relative; overflow:hidden;
+    }
+
+    /* BG Effect */
+    .bg-glow {
+      position:fixed; pointer-events:none; z-index:0;
+    }
+    .bg-glow-1 {
+      top:-200px; left:50%; transform:translateX(-50%);
+      width:800px; height:800px; border-radius:50%;
+      background: radial-gradient(circle, rgba(204,34,0,0.06) 0%, transparent 70%);
+    }
+    .bg-glow-2 {
+      bottom:-100px; right:-100px;
+      width:400px; height:400px; border-radius:50%;
+      background: radial-gradient(circle, rgba(204,34,0,0.04) 0%, transparent 70%);
+    }
+
+    /* TINY NAV */
+    .mini-nav {
+      position:relative; z-index:10;
+      height:52px;
+      display:flex; align-items:center; padding:0 24px;
+      background:rgba(5,5,5,0.8); backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,0.04);
+    }
+    .mini-nav-logo { font-size:16px; font-weight:900; color:#fff; }
+    .mini-nav-logo span { color:#cc2200; }
+    .mini-nav-status {
+      margin-left:12px; display:flex; align-items:center; gap:5px;
+      font-size:11px; color:#555;
+    }
+    .mini-nav-right { margin-left:auto; display:flex; gap:8px; }
+    .mini-nav-link { font-size:13px; color:#666; padding:5px 10px; border-radius:5px; transition:all 0.2s; }
+    .mini-nav-link:hover { color:#aaa; }
+
+    /* LOGIN WRAPPER */
+    .login-wrap {
+      flex:1; display:flex; align-items:center; justify-content:center;
+      padding:40px 20px;
+      position:relative; z-index:1;
+    }
+
+    .login-box {
+      width:100%; max-width:400px;
+      background:rgba(20,20,20,0.95);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:16px;
+      padding:36px 36px 30px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.7), 0 0 0 1px rgba(204,34,0,0.05);
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .login-logo {
+      text-align:center; margin-bottom:6px;
+    }
+    .login-logo-text {
+      font-size:24px; font-weight:900; color:#fff;
+    }
+    .login-logo-text span { color:#cc2200; }
+    .login-subtitle {
+      text-align:center;
+      font-size:13px; color:#666; margin-bottom:28px;
+    }
+
+    .form-group { margin-bottom:18px; }
+    .form-label {
+      display:block; font-size:12px; font-weight:600;
+      color:#888; margin-bottom:7px; letter-spacing:0.5px;
+      text-transform:uppercase;
+    }
+    .form-input {
+      width:100%; padding:11px 14px;
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:8px;
+      color:#e8e8e8; font-size:14px; font-family:inherit;
+      transition:all 0.2s; outline:none;
+    }
+    .form-input:focus {
+      border-color:rgba(204,34,0,0.5);
+      background:rgba(255,255,255,0.06);
+      box-shadow:0 0 0 3px rgba(204,34,0,0.1);
+    }
+    .form-input::placeholder { color:#444; }
+
+    .forgot-link {
+      display:block; text-align:right;
+      font-size:11px; color:#cc2200;
+      margin-top:-10px; margin-bottom:20px;
+      transition:color 0.2s;
+    }
+    .forgot-link:hover { color:#ff4400; }
+
+    .login-btn {
+      width:100%; padding:13px;
+      background:linear-gradient(135deg,#cc2200,#ff4400);
+      border:none; border-radius:8px;
+      color:#fff; font-size:14px; font-weight:700;
+      cursor:pointer; transition:all 0.2s; font-family:inherit;
+      letter-spacing:0.5px;
+      margin-bottom:20px;
+    }
+    .login-btn:hover {
+      transform:translateY(-1px);
+      box-shadow:0 6px 24px rgba(204,34,0,0.4);
+    }
+    .login-btn:active { transform:translateY(0); }
+
+    .login-divider {
+      display:flex; align-items:center; gap:12px;
+      margin-bottom:16px;
+    }
+    .login-divider-line { flex:1; height:1px; background:rgba(255,255,255,0.06); }
+    .login-divider-text { font-size:11px; color:#444; }
+
+    .login-register {
+      text-align:center; font-size:13px; color:#555;
+    }
+    .login-register a { color:#cc2200; font-weight:600; transition:color 0.2s; }
+    .login-register a:hover { color:#ff4400; }
+
+    /* Error state */
+    .form-input.error { border-color:rgba(204,34,0,0.6); }
+    .form-error { font-size:11px; color:#cc2200; margin-top:5px; display:none; }
+    .form-error.show { display:block; }
+
+    .login-footer {
+      position:relative; z-index:1;
+      text-align:center; padding:16px;
+      font-size:12px; color:#2a2a2a;
+    }
+  </style>
+
+<script src="scripts/theme.js"></script>
+<script src="scripts/settings.js"></script>
+</head>
+<body>
+
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<nav class="mini-nav">
+  <div class="mini-nav-logo">F<span>Society</span>X</div>
+  <div class="mini-nav-status">
+    <span class="status-dot"></span>
+    <span>FSocietyX Онлайн</span>
+  </div>
+  <div class="mini-nav-right">
+    <a href="dashboard.html" class="mini-nav-link">Головна</a>
+    <a href="shop.html" class="mini-nav-link">Магазин</a>
+    <span class="mini-nav-link" style="color:#cc2200;font-weight:600">Вхід</span>
+    <a href="login.html" class="mini-nav-link">Реєстрація</a>
+  </div>
+</nav>
+
+<div class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-text">F<span>Society</span>X</div>
+    </div>
+    <p class="login-subtitle">Войдіть у свій акаунт</p>
+
+    <form id="login-form" onsubmit="doLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input type="text" id="username" class="form-input" placeholder="huhha" value="huhha" autocomplete="username"/>
+        <div class="form-error" id="user-err">Введіть логін</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" class="form-input" placeholder="••••••••" value="••••••••••••" autocomplete="current-password"/>
+        <div class="form-error" id="pass-err">Введіть пароль</div>
+      </div>
+
+      <a href="#" class="forgot-link">Забули пароль?</a>
+
+      <button type="submit" class="login-btn" id="login-submit-btn">🔐 УВІЙТИ</button>
+    </form>
+
+    <div class="login-divider">
+      <div class="login-divider-line"></div>
+      <span class="login-divider-text">або</span>
+      <div class="login-divider-line"></div>
+    </div>
+
+    <p class="login-register">Немає акаунту? <a href="register.html" id="register-link">Створити</a></p>
+  </div>
+</div>
+
+<footer class="login-footer">© 2024 Game Portal. Усі права захищені.</footer>
+
+<script>
+  function doLogin(e){
+    e.preventDefault();
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    let ok = true;
+    if(!u){
+      document.getElementById('username').classList.add('error');
+      document.getElementById('user-err').classList.add('show');
+      ok = false;
+    }
+    if(!p){
+      document.getElementById('password').classList.add('error');
+      document.getElementById('pass-err').classList.add('show');
+      ok = false;
+    }
+    if(ok){
+      const btn = document.getElementById('login-submit-btn');
+      btn.textContent = '⏳ Вхід...';
+      btn.disabled = true;
+      setTimeout(()=>{ location.href = '2fa.html'; }, 700);
+    }
+  }
+  document.getElementById('username').addEventListener('input',()=>{
+    document.getElementById('username').classList.remove('error');
+    document.getElementById('user-err').classList.remove('show');
+  });
+  document.getElementById('password').addEventListener('input',()=>{
+    document.getElementById('password').classList.remove('error');
+    document.getElementById('pass-err').classList.remove('show');
+  });
+</script>
+</body>
+</html>

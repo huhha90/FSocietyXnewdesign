@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Головна</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles/main.css"/>
+  <link rel="stylesheet" href="styles/dashboard.css"/>
+
+<script src="scripts/theme.js"></script>
+<script src="scripts/settings.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">F<span>Society</span>X</a>
+    <div class="nav-status"><span class="status-dot"></span><span>FSocietyX Онлайн</span></div>
+    <div class="nav-links">
+      <a href="dashboard.html" class="nav-link active">Головна</a>
+      
+      <a href="pages/shop.html" class="nav-link">Магазин</a>
+      <a href="pages/leaderboard.html" class="nav-link">Лідерборд</a>
+      <a href="pages/inventory.html" class="nav-link">Інвентар</a>
+      <a href="pages/subscription.html" class="nav-link">Підписка</a>
+      <a href="pages/achievements.html" class="nav-link">Досягнення</a>
+      <a href="pages/games.html" class="nav-link">Ігри</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-stats">
+      <div class="nav-stat">🪙 <span id="nav-coins">10850</span></div>
+      <div class="nav-stat" style="color:#f0a500">⭐ 0</div>
+      <span class="nav-badge vip">VIP</span>
+      <div class="nav-user-dropdown" tabindex="0">
+        <div class="nav-user-toggle">
+          <div class="nav-user-av" id="nav-av-mini">H</div>
+          <span class="nav-user-name">huhha</span>
+          <span class="nav-user-arrow">▼</span>
+        </div>
+        <div class="nav-user-menu">
+          <div class="nu-item" onclick="location.href='pages/profile.html'">👤 Мій профіль</div>
+          <div class="nu-item" onclick="location.href='pages/inventory.html'">🎒 Інвентар</div>
+          <div class="nu-divider"></div>
+          <div class="nu-label">Інші акаунти</div>
+          <div class="nu-item">
+             <div class="nu-av av-alt">S</div>
+             <span>sladka_buloska</span>
+          </div>
+          <div class="nu-item">
+             <div class="nu-av" style="background:linear-gradient(135deg,#cc2200,#ff4400)">A</div>
+             <span>admin</span>
+          </div>
+          <div class="nu-item text-red" onclick="location.href='login.html'">+ Додати акаунт</div>
+          <div class="nu-item" onclick="openSettings()">⚙️ Налаштування</div>
+          <div class="nu-divider"></div>
+          <div class="nu-item" onclick="location.href='index.html'">↪️ Вихід</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="page-container">
+
+  <!-- GREETING -->
+  <div class="greeting-section fade-in">
+    <div>
+      <h1 class="greeting-title">Привіт, <span class="name-highlight">huhha</span>!</h1>
+      <p class="greeting-sub">Ласкаво просимо до краєм знань</p>
+    </div>
+    <div class="greeting-date" id="g-date"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row fade-in-1">
+    <div class="stat-card">
+      <span class="stat-icon-wrap">🪙</span>
+      <div class="stat-value" id="s-coins">10850</div>
+      <div class="stat-label">Монет</div>
+      <div class="stat-bar"><div class="stat-bar-fill gold" style="width:72%"></div></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon-wrap">⭐</span>
+      <div class="stat-value">0</div>
+      <div class="stat-label">Дзейди</div>
+      <div class="stat-bar"><div class="stat-bar-fill yellow" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon-wrap">🎮</span>
+      <div class="stat-value">100</div>
+      <div class="stat-label">Рівень</div>
+      <div class="stat-bar"><div class="stat-bar-fill blue" style="width:45%"></div></div>
+    </div>
+    <div class="stat-card streak">
+      <span class="stat-icon-wrap">🔥</span>
+      <div class="stat-value">0</div>
+      <div class="stat-label">Дні поспіль</div>
+      <div class="stat-bar"><div class="stat-bar-fill red" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- MIDDLE -->
+  <div class="middle-grid fade-in-2">
+    <div class="reward-card">
+      <div class="reward-header">
+        <div class="reward-title-wrap"><span class="reward-icon-wrap">🎁</span><span class="reward-title">Щоденна нагорода</span></div>
+        <div class="reward-streak-badge">День 1</div>
+      </div>
+      <div class="reward-body">
+        <div class="reward-amount"><span class="reward-plus">+100</span><span class="reward-coin">🪙</span></div>
+        <p class="reward-desc">Отримайте свою щоденну нагороду!</p>
+        <div class="reward-calendar">
+          <div class="cal-day claimed">1</div>
+          <div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div>
+          <div class="cal-day special">6</div><div class="cal-day">7</div>
+        </div>
+        <button class="btn btn-red btn-full btn-lg" id="claim-btn" onclick="claimReward()">✨ Отримати</button>
+      </div>
+    </div>
+
+    <div class="quick-card">
+      <div class="quick-header"><span class="quick-icon-wrap">⚡</span><span class="quick-title">Швидкий доступ</span></div>
+      <div class="quick-grid">
+        <a href="pages/shop.html" class="quick-item"><span class="qi-icon">🛒</span><span class="qi-label">Магазин</span><span class="qi-arrow">›</span></a>
+        <a href="pages/inventory.html" class="quick-item"><span class="qi-icon">🎒</span><span class="qi-label">Інвентар</span><span class="qi-arrow">›</span></a>
+        <a href="pages/games.html" class="quick-item"><span class="qi-icon">🎮</span><span class="qi-label">Гра</span><span class="qi-arrow">›</span></a>
+        <a href="pages/achievements.html" class="quick-item"><span class="qi-icon">🏆</span><span class="qi-label">Досягнення</span><span class="qi-arrow">›</span></a>
+      </div>
+      <div class="lp-wrap">
+        <div class="lp-head"><span class="lp-label">Прогрес рівня</span><span class="lp-value">Рівень 100</span></div>
+        <div class="lp-bar"><div class="lp-fill" style="width:45%"></div></div>
+        <div class="lp-foot"><span>4500 XP</span><span>10000 XP</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <div class="section fade-in-3">
+    <div class="section-header">
+      <div class="section-title"><span class="section-icon">🏆</span> Доступні досягнення</div>
+      <a href="pages/achievements.html" class="section-link">Всі досягнення →</a>
+    </div>
+    <div class="achievements-grid">
+      <div class="achievement-card unlocked">
+        <span class="ach-icon-wrap">🏆</span>
+        <div class="ach-name">Перша покупка</div>
+        <div class="ach-desc">Купіть 1 товар</div>
+        <div class="ach-rewards"><span class="stat-badge gold">🪙 +100</span><span class="stat-badge" style="color:#555">⭐ -25 XP</span></div>
+        <div class="ach-status-bar"><div class="ach-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="achievement-card unlocked">
+        <span class="ach-icon-wrap">🏆</span>
+        <div class="ach-name">Шопоголік</div>
+        <div class="ach-desc">Купіть 10 товарів</div>
+        <div class="ach-rewards"><span class="stat-badge gold">🪙 +300</span><span class="stat-badge" style="color:#555">⭐ +100 XP</span></div>
+        <div class="ach-status-bar"><div class="ach-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="achievement-card unlocked">
+        <span class="ach-icon-wrap">🏆</span>
+        <div class="ach-name">Геймер</div>
+        <div class="ach-desc">Зіграйте в 5 ігор</div>
+        <div class="ach-rewards"><span class="stat-badge gold">🪙 -25</span><span class="stat-badge" style="color:#555">⭐ +50 XP</span></div>
+        <div class="ach-status-bar"><div class="ach-bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="achievement-card">
+        <span class="ach-icon-wrap locked">🏆</span>
+        <div class="ach-name">Новачок в грі</div>
+        <div class="ach-desc">Наберіть 50 очок</div>
+        <div class="ach-rewards"><span class="stat-badge gold">🪙 +100</span><span class="stat-badge" style="color:#555">⭐ +50 XP</span></div>
+        <div class="ach-status-bar"><div class="ach-bar-fill" style="width:20%"></div></div>
+      </div>
+      <div class="achievement-card">
+        <span class="ach-icon-wrap locked">🏆</span>
+        <div class="ach-name">Професіонал</div>
+        <div class="ach-desc">Наберіть 100 очок</div>
+        <div class="ach-rewards"><span class="stat-badge gold">🪙 -30</span><span class="stat-badge" style="color:#555">⭐ +50 XP</span></div>
+        <div class="ach-status-bar"><div class="ach-bar-fill" style="width:5%"></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">© 2024 Game Portal. Усі права захищені.</footer>
+
+<script>
+  document.getElementById('g-date').textContent = new Date().toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  function claimReward(){
+    const btn=document.getElementById('claim-btn');
+    if(btn.disabled)return;
+    btn.textContent='✅ Отримано!'; btn.disabled=true; btn.style.background='#1a3a1a';
+    let c=parseInt(document.getElementById('s-coins').textContent.replace(/\D/g,''))+100;
+    document.getElementById('s-coins').textContent=c.toLocaleString('uk');
+    document.getElementById('nav-coins').textContent=c.toLocaleString('uk');
+  }
+</script>
+</body>
+</html>

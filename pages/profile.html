@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Профіль</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../styles/main.css"/>
+  <style>
+    .profile-banner-wrap { position:relative; margin-bottom:0; border-radius:14px 14px 0 0; overflow:hidden; }
+    .profile-banner {
+      height:280px;
+      background:linear-gradient(135deg,#1a0505 0%,#200808 40%,#100303 70%,#0a0a0a 100%);
+      position:relative; overflow:hidden;
+      transition: background 0.3s ease;
+    }
+    .profile-banner::before {
+      content:''; position:absolute; top:-60px; right:80px;
+      width:300px; height:300px; border-radius:50%;
+      background:radial-gradient(circle,rgba(204,34,0,0.12) 0%,transparent 70%);
+    }
+    .profile-banner::after {
+      content:''; position:absolute; bottom:-20px; left:20px;
+      width:200px; height:200px; border-radius:50%;
+      background:radial-gradient(circle,rgba(255,68,0,0.06) 0%,transparent 70%);
+    }
+
+    .banner-upload-btn {
+      position:absolute; top:14px; right:14px;
+      padding:6px 14px; border-radius:7px;
+      background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.12);
+      color:#aaa; font-size:11px; font-weight:600; cursor:pointer; transition:0.18s;
+      font-family:inherit;
+    }
+    .banner-upload-btn:hover { background:rgba(0,0,0,0.7); color:#fff; }
+    .banner-upload-hint { position:absolute; top:46px; right:14px; font-size:9px; color:#444; }
+
+    .profile-identity {
+      background:#141414; border:1px solid #222;
+      border-radius:0 0 14px 14px; padding:0 24px 20px;
+      margin-bottom:16px; position:relative;
+    }
+    .profile-avatar-wrap { display:flex; align-items:flex-end; gap:16px; padding-top:0; margin-top:-26px; margin-bottom:12px; }
+    .profile-avatar {
+      width:64px; height:64px; border-radius:50%;
+      background:linear-gradient(135deg,#1a1a1a,#2a2a2a);
+      border:3px solid #141414; display:flex; align-items:center; justify-content:center;
+      font-size:22px; font-weight:900; flex-shrink:0;
+    }
+    .profile-name-wrap { padding-bottom:4px; }
+    .profile-username { font-size:18px; font-weight:900; }
+    .profile-email { font-size:12px; color:#555; margin-top:2px; }
+    .profile-nav-tabs { display:flex; gap:6px; margin-top:12px; flex-wrap:wrap; }
+    .pnt { padding:6px 14px; border-radius:7px; font-size:12px; font-weight:600; color:#555; border:1px solid #222; background:transparent; cursor:pointer; transition:0.18s; font-family:inherit; }
+    .pnt:hover { color:#aaa; border-color:#333; }
+    .pnt.active { color:#e8e8e8; border-color:#333; background:rgba(255,255,255,0.06); }
+
+    /* PROFILE STATS */
+    .profile-stats-row { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:16px; }
+    .ps-card { background:#141414; border:1px solid #222; border-radius:10px; padding:12px; text-align:center; }
+    .ps-card-icon { font-size:18px; margin-bottom:5px; }
+    .ps-card-value { font-size:16px; font-weight:900; margin-bottom:2px; }
+    .ps-card-label { font-size:9px; color:#555; text-transform:uppercase; letter-spacing:0.5px; }
+
+    /* TWO COL */
+    .profile-body { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+
+    /* FORM CARD */
+    .form-card { background:#141414; border:1px solid #222; border-radius:12px; overflow:hidden; }
+    .form-card-header { padding:14px 18px; border-bottom:1px solid #1e1e1e; display:flex; align-items:center; gap:7px; font-size:13px; font-weight:800; }
+    .form-card-body { padding:18px; }
+    .f-group { margin-bottom:14px; }
+    .f-label { display:block; font-size:11px; font-weight:700; color:#555; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px; }
+    .f-input {
+      width:100%; padding:10px 13px;
+      background:rgba(255,255,255,0.03); border:1px solid #252525;
+      border-radius:8px; color:#e8e8e8; font-size:13px; font-family:inherit;
+      transition:0.18s; outline:none;
+    }
+    .f-input:focus { border-color:rgba(204,34,0,0.4); background:rgba(255,255,255,0.05); box-shadow:0 0 0 3px rgba(204,34,0,0.08); }
+    .f-input::placeholder { color:#333; }
+
+    /* SECURITY CARD */
+    .sec-warning {
+      background:rgba(255,152,0,0.08); border:1px solid rgba(255,152,0,0.2);
+      border-radius:9px; padding:12px 14px; margin-bottom:14px;
+    }
+    .sec-warning-title { font-size:12px; font-weight:800; color:#ff9800; margin-bottom:4px; }
+    .sec-warning-desc { font-size:11px; color:#888; margin-bottom:10px; line-height:1.5; }
+
+    /* INFO CARD */
+    .info-table { display:flex; flex-direction:column; gap:0; }
+    .info-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:10px 0; border-bottom:1px solid #1a1a1a; font-size:12px;
+    }
+    .info-row:last-child { border-bottom:none; }
+    .info-key { color:#555; }
+    .info-val { color:#e8e8e8; font-weight:600; text-align:right; }
+
+    /* ACTIVITY */
+    .activity-card { background:#141414; border:1px solid #222; border-radius:12px; overflow:hidden; }
+    .activity-header { padding:14px 18px; border-bottom:1px solid #1e1e1e; font-size:13px; font-weight:800; display:flex; align-items:center; gap:7px; }
+    .activity-list { padding:6px 0; }
+    .activity-item { display:flex; align-items:center; gap:12px; padding:10px 18px; transition:0.18s; }
+    .activity-item:hover { background:rgba(255,255,255,0.02); }
+    .act-dot { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex-shrink:0; }
+    .act-dot.login   { background:rgba(76,175,80,0.15); color:#4caf50; }
+    .act-dot.logout  { background:rgba(204,34,0,0.12); color:#e03300; }
+    .act-dot.two-fa  { background:rgba(79,195,247,0.12); color:#4fc3f7; }
+    .act-dot.disable { background:rgba(255,152,0,0.12); color:#ff9800; }
+    .act-info { flex:1; }
+    .act-action { font-size:12px; font-weight:700; margin-bottom:2px; }
+    .act-desc { font-size:10px; color:#555; }
+    .act-time { font-size:10px; color:#444; }
+
+    @media(max-width:900px){
+      .profile-stats-row { grid-template-columns:repeat(4,1fr); }
+      .profile-body { grid-template-columns:1fr; }
+    }
+  </style>
+
+<script src="../scripts/theme.js"></script>
+<script src="../scripts/settings.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">F<span>Society</span>X</a>
+    <div class="nav-status"><span class="status-dot"></span><span>FSocietyX Онлайн</span></div>
+    <div class="nav-links">
+      <a href="../dashboard.html" class="nav-link">Головна</a>
+      
+      <a href="shop.html" class="nav-link">Магазин</a>
+      <a href="leaderboard.html" class="nav-link">Лідерборд</a>
+      <a href="inventory.html" class="nav-link">Інвентар</a>
+      <a href="subscription.html" class="nav-link">Підписка</a>
+      <a href="achievements.html" class="nav-link">Досягнення</a>
+      <a href="games.html" class="nav-link">Ігри</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-stats">
+      <div class="nav-stat">🪙 10850</div>
+      <span class="nav-badge vip">VIP</span>
+      <div class="nav-user-dropdown" tabindex="0">
+        <div class="nav-user-toggle">
+          <div class="nav-user-av" id="nav-av-mini">H</div>
+          <span class="nav-user-name">huhha</span>
+          <span class="nav-user-arrow">▼</span>
+        </div>
+        <div class="nav-user-menu">
+          <div class="nu-item" onclick="location.href='profile.html'">👤 Мій профіль</div>
+          <div class="nu-item" onclick="location.href='inventory.html'">🎒 Інвентар</div>
+          <div class="nu-divider"></div>
+          <div class="nu-label">Інші акаунти</div>
+          <div class="nu-item">
+             <div class="nu-av av-alt">S</div>
+             <span>sladka_buloska</span>
+          </div>
+          <div class="nu-item">
+             <div class="nu-av" style="background:linear-gradient(135deg,#cc2200,#ff4400)">A</div>
+             <span>admin</span>
+          </div>
+          <div class="nu-item text-red" onclick="location.href='../login.html'">+ Додати акаунт</div>
+          <div class="nu-item" onclick="openSettings()">⚙️ Налаштування</div>
+          <div class="nu-divider"></div>
+          <div class="nu-item" onclick="location.href='../index.html'">↪️ Вихід</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="page-container">
+
+  <!-- BANNER + IDENTITY -->
+  <div class="profile-banner-wrap fade-in">
+    <div class="profile-banner" id="profile-banner-bg">
+      <button class="banner-upload-btn" onclick="document.getElementById('banner-upload').click()">📁 Завантажити банер</button>
+      <input type="file" id="banner-upload" accept="image/*" style="display:none" onchange="updateBanner(this)"/>
+      <div class="banner-upload-hint">PNG, JPG, WEBP, GIF до 4 МБ</div>
+    </div>
+  </div>
+
+  <div class="profile-identity fade-in-1">
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar" id="profile-avatar-img" onclick="document.getElementById('avatar-upload').click()" style="cursor:pointer; position:relative; overflow:hidden; background-size: cover; background-position: center;">
+        <span id="avatar-text">H</span>
+        <div class="av-overlay" style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:0.2s;font-size:16px;">📷</div>
+      </div>
+      <style>.profile-avatar:hover .av-overlay { opacity:1; }</style>
+      <input type="file" id="avatar-upload" accept="image/*" style="display:none" onchange="updateAvatar(this)"/>
+      <div class="profile-name-wrap">
+        <div class="profile-username">huhha</div>
+        <div class="profile-email">dboghets@gmail.com</div>
+      </div>
+    </div>
+    <div class="profile-nav-tabs">
+      <button class="pnt active" id="pnt-inv">🎒 Інвентар</button>
+      <button class="pnt" id="pnt-lb">🏆 Лідерборд</button>
+      <button class="pnt" id="pnt-ach">🏅 Досягнення</button>
+      <button class="pnt" id="pnt-shop">🛒 Магазин</button>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="profile-stats-row fade-in-2">
+    <div class="ps-card"><div class="ps-card-icon">⚡</div><div class="ps-card-value">0</div><div class="ps-card-label">XP</div></div>
+    <div class="ps-card"><div class="ps-card-icon">🪙</div><div class="ps-card-value" style="color:#f0a500">10850</div><div class="ps-card-label">Монети</div></div>
+    <div class="ps-card"><div class="ps-card-icon">🎮</div><div class="ps-card-value">100</div><div class="ps-card-label">Рівень</div></div>
+    <div class="ps-card"><div class="ps-card-icon">🔥</div><div class="ps-card-value">0</div><div class="ps-card-label">Дні поспіль</div></div>
+    <div class="ps-card"><div class="ps-card-icon">🕹</div><div class="ps-card-value">0</div><div class="ps-card-label">Ігри</div></div>
+    <div class="ps-card"><div class="ps-card-icon">🛒</div><div class="ps-card-value">0</div><div class="ps-card-label">Покупок</div></div>
+    <div class="ps-card"><div class="ps-card-icon">💎</div><div class="ps-card-value" style="color:#4fc3f7">0</div><div class="ps-card-label">Підписка</div></div>
+  </div>
+
+  <!-- BODY 2 COLS -->
+  <div class="profile-body fade-in-3">
+    <!-- LEFT: EDIT FORM -->
+    <div>
+      <div class="form-card">
+        <div class="form-card-header">✏️ Профіль</div>
+        <div class="form-card-body">
+          <div class="f-group">
+            <label class="f-label">Нік користувача</label>
+            <input type="text" class="f-input" value="huhha"/>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Email</label>
+            <input type="email" class="f-input" value="dboghets@gmail.com"/>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Новий пароль (залиште порожнім)</label>
+            <input type="password" class="f-input" placeholder="••••••••"/>
+          </div>
+          <div class="f-group" style="margin-bottom:18px">
+            <label class="f-label">Підтвердження *</label>
+            <input type="password" class="f-input" placeholder="Облікові дані для підтвердження"/>
+          </div>
+          <button class="btn btn-red btn-full" onclick="saveProfile(this)">🔒 Зберегти зміни</button>
+        </div>
+      </div>
+
+      <!-- CUSTOMIZATION CARD (Steam-like) -->
+      <div class="form-card" style="margin-top: 14px;">
+        <div class="form-card-header">🎨 Кастомізація профілю</div>
+        <div class="form-card-body">
+          <div class="f-group">
+            <label class="f-label">Анімований фон (URL відео/GIF)</label>
+            <input type="text" class="f-input" id="bg-url" placeholder="https://.../bg.gif" onchange="applyCustomBg(this.value)"/>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Вітрина профілю</label>
+            <select class="f-input" style="appearance:none; padding-right:30px;">
+              <option value="none">Немає</option>
+              <option value="games">Улюблені ігри</option>
+              <option value="achievements">Рідкісні досягнення</option>
+              <option value="items">Вітрина інвентарю</option>
+            </select>
+          </div>
+          <button class="btn btn-outline btn-full">Зберегти вигляд</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: SECURITY + INFO -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="form-card">
+        <div class="form-card-header">🔒 Безпека</div>
+        <div class="form-card-body">
+          <div class="sec-warning">
+            <div class="sec-warning-title">⚠️ 2FA вимкнений!</div>
+            <div class="sec-warning-desc">Захистіть свій акаунт — увімкніть 2FA</div>
+            <button class="btn btn-red btn-full btn-sm">🔒 Увімкнути 2FA</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-header">ℹ️ Інформація</div>
+        <div class="form-card-body" style="padding:10px 18px">
+          <div class="info-table">
+            <div class="info-row"><span class="info-key">Email</span><span class="info-val">dboghets@gmail.com</span></div>
+            <div class="info-row"><span class="info-key">Дата реєстрації</span><span class="info-val">12.06.2026</span></div>
+            <div class="info-row"><span class="info-key">Останній вхід</span><span class="info-val">13.06.2026 15:01</span></div>
+            <div class="info-row"><span class="info-key">IP адреса</span><span class="info-val">127.0.0.1</span></div>
+            <div class="info-row"><span class="info-key">2FA</span><span class="info-val" style="color:#ff9800">Вимкнений</span></div>
+            <div class="info-row"><span class="info-key">Спій видери</span><span class="info-val">🪙 0 днів</span></div>
+            <div class="info-row"><span class="info-key">Покупок</span><span class="info-val">🪙 0</span></div>
+            <div class="info-row"><span class="info-key">XP</span><span class="info-val">👤 0</span></div>
+            <div class="info-row"><span class="info-key">Адмін</span><span class="info-val" style="color:#555">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="activity-card fade-in-3">
+    <div class="activity-header">📋 Активність</div>
+    <div class="activity-list" id="activity-list"></div>
+  </div>
+
+</main>
+
+<footer class="footer">© 2024 Game Portal. Усі права захищені.</footer>
+
+<script>
+const activities = [
+  { type:'logout',  action:'logout',     desc:'User logged out • 15.06.2026 15:27',  time:'15.06.2026 15:27', label:'L' },
+  { type:'login',   action:'login',      desc:'Successful login from IP 127.0.0.1 • 13.06.2026 15:01 • 127.0.0.1', time:'13.06.2026 15:01', label:'L' },
+  { type:'logout',  action:'logout',     desc:'User logged out • 13.06.2026 15:07 • 127.0.0.1', time:'13.06.2026 15:07', label:'L' },
+  { type:'disable', action:'disable_2fa',desc:'2FA disabled by user • 13.06.2026 15:07 • 127.0.0.1', time:'13.06.2026 15:07', label:'D' },
+  { type:'two-fa',  action:'login_2fa',  desc:'User logged in with 2FA • 13.06.2026 15:01 • 127.0.0.1', time:'13.06.2026 15:01', label:'2' },
+  { type:'logout',  action:'logout',     desc:'User logged out • 13.06.2026 15:09 • 127.0.0.1', time:'13.06.2026 15:09', label:'L' },
+  { type:'login',   action:'login',      desc:'Successful login from IP 127.1.0.0 • 13.06.2026 14:46 • 127.3.0.7', time:'13.06.2026 14:46', label:'L' },
+  { type:'logout',  action:'logout',     desc:'User logged out • 13.06.2026 14:49 • 127.0.1', time:'13.06.2026 14:49', label:'L' },
+  { type:'login',   action:'login',      desc:'Successful login from IP 127.0.0.1 • 13.06.2026 14:15 • 127.0.0', time:'13.06.2026 14:15', label:'L' },
+  { type:'disable', action:'disable_2fa',desc:'2FA disabled by user • 13.06.2026 11:23 • 127.0.0.1', time:'13.06.2026 11:23', label:'D' },
+];
+
+const list = document.getElementById('activity-list');
+list.innerHTML = activities.map(a=>`
+  <div class="activity-item">
+    <div class="act-dot ${a.type}">${a.label}</div>
+    <div class="act-info">
+      <div class="act-action">${a.action}</div>
+      <div class="act-desc">${a.desc}</div>
+    </div>
+    <div class="act-time">${a.time}</div>
+  </div>
+`).join('');
+
+function saveProfile(btn){
+  btn.textContent='⏳ Зберігаємо...'; btn.disabled=true;
+  setTimeout(()=>{ btn.textContent='✅ Збережено!'; btn.style.background='#1a3a1a'; },800);
+}
+
+// Tab nav links
+document.getElementById('pnt-lb').onclick = ()=>location.href='leaderboard.html';
+document.getElementById('pnt-ach').onclick = ()=>location.href='achievements.html';
+document.getElementById('pnt-shop').onclick = ()=>location.href='shop.html';
+document.getElementById('pnt-inv').onclick = ()=>location.href='inventory.html';
+
+function applyCustomBg(url) {
+  if(!url) {
+    document.body.style.backgroundImage = '';
+    return;
+  }
+  document.body.style.backgroundImage = `url(${url})`;
+  document.body.style.backgroundSize = 'cover';
+  document.body.style.backgroundAttachment = 'fixed';
+  document.body.style.backgroundPosition = 'center';
+}
+
+function updateBanner(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('profile-banner-bg').style.background = `url(${e.target.result}) center/cover`;
+    }
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+function updateAvatar(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const av = document.getElementById('profile-avatar-img');
+      const navAv = document.getElementById('nav-av-mini');
+      document.getElementById('avatar-text').style.display = 'none';
+      av.style.backgroundImage = `url(${e.target.result})`;
+      if(navAv) {
+        navAv.innerHTML = '';
+        navAv.style.backgroundImage = `url(${e.target.result})`;
+      }
+    }
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+</body>
+</html>

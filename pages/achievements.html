@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Досягнення</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../styles/main.css"/>
+  <style>
+    .section-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .section-dot.green { background:#4caf50; box-shadow:0 0 6px #4caf50; }
+    .section-dot.orange { background:#ff9800; box-shadow:0 0 6px #ff9800; }
+    .ach-section-title { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; margin-bottom:14px; text-transform:uppercase; letter-spacing:0.7px; }
+
+    .ach-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .ach-grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:24px; }
+
+    .ach-card {
+      background:#141414; border:1px solid #222;
+      border-radius:12px; padding:18px; text-align:center;
+      transition:all 0.18s; position:relative; overflow:hidden;
+    }
+    .ach-card.unlocked {
+      border-color:rgba(240,165,0,0.2);
+      background:linear-gradient(135deg,#141008,#141414);
+    }
+    .ach-card.unlocked::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,transparent,#f0a500,transparent);
+    }
+    .ach-card.locked { opacity:0.75; }
+    .ach-card:hover { transform:translateY(-2px); border-color:#2a2a2a; }
+    .ach-card.unlocked:hover { border-color:rgba(240,165,0,0.35); }
+
+    .ach-trophy { font-size:32px; margin-bottom:10px; display:block; }
+    .ach-trophy.dim { filter:grayscale(1) brightness(0.4); }
+    .ach-lock { font-size:14px; display:block; margin-bottom:2px; color:#444; }
+    .ach-card-name { font-size:12px; font-weight:800; margin-bottom:4px; }
+    .ach-card-desc { font-size:10px; color:#555; margin-bottom:10px; line-height:1.4; }
+    .ach-card-rewards { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+    .ach-reward { font-size:10px; font-weight:700; padding:2px 7px; border-radius:8px; }
+    .ach-reward.coin { background:rgba(240,165,0,0.12); color:#f0a500; }
+    .ach-reward.xp   { background:rgba(79,195,247,0.1); color:#4fc3f7; }
+
+    @media(max-width:768px){ .ach-grid{grid-template-columns:repeat(2,1fr);} .ach-grid-2{grid-template-columns:1fr;} }
+  </style>
+
+<script src="../scripts/theme.js"></script>
+<script src="../scripts/settings.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">F<span>Society</span>X</a>
+    <div class="nav-status"><span class="status-dot"></span><span>FSocietyX Онлайн</span></div>
+    <div class="nav-links">
+      <a href="../dashboard.html" class="nav-link">Головна</a>
+      
+      <a href="shop.html" class="nav-link">Магазин</a>
+      <a href="leaderboard.html" class="nav-link">Лідерборд</a>
+      <a href="inventory.html" class="nav-link">Інвентар</a>
+      <a href="subscription.html" class="nav-link">Підписка</a>
+      <a href="achievements.html" class="nav-link active">Досягнення</a>
+      <a href="games.html" class="nav-link">Ігри</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-stats">
+      <div class="nav-stat">🪙 10850</div>
+      <span class="nav-badge vip">VIP</span>
+      <div class="nav-user-dropdown" tabindex="0">
+        <div class="nav-user-toggle">
+          <div class="nav-user-av" id="nav-av-mini">H</div>
+          <span class="nav-user-name">huhha</span>
+          <span class="nav-user-arrow">▼</span>
+        </div>
+        <div class="nav-user-menu">
+          <div class="nu-item" onclick="location.href='profile.html'">👤 Мій профіль</div>
+          <div class="nu-item" onclick="location.href='inventory.html'">🎒 Інвентар</div>
+          <div class="nu-divider"></div>
+          <div class="nu-label">Інші акаунти</div>
+          <div class="nu-item">
+             <div class="nu-av av-alt">S</div>
+             <span>sladka_buloska</span>
+          </div>
+          <div class="nu-item">
+             <div class="nu-av" style="background:linear-gradient(135deg,#cc2200,#ff4400)">A</div>
+             <span>admin</span>
+          </div>
+          <div class="nu-item text-red" onclick="location.href='../login.html'">+ Додати акаунт</div>
+          <div class="nu-item" onclick="openSettings()">⚙️ Налаштування</div>
+          <div class="nu-divider"></div>
+          <div class="nu-item" onclick="location.href='../index.html'">↪️ Вихід</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="page-container">
+  <div class="page-header fade-in">
+    <div class="page-title">🏆 Досягнення</div>
+    <div style="font-size:13px;color:#555">Відкрийте всі досягнення!</div>
+  </div>
+
+  <!-- UNLOCKED -->
+  <div class="section fade-in-1">
+    <div class="ach-section-title"><span class="section-dot green"></span> Отримані</div>
+    <div class="ach-grid-2">
+      <div class="ach-card unlocked">
+        <span class="ach-trophy">🏆</span>
+        <div class="ach-card-name">Новачок</div>
+        <div class="ach-card-desc">Зареєструйтесь/Увійти</div>
+        <div class="ach-card-rewards">
+          <span class="ach-reward coin">🪙 +50</span>
+          <span class="ach-reward xp">⭐ +0 XP</span>
+        </div>
+      </div>
+      <div class="ach-card unlocked">
+        <span class="ach-trophy">🏆</span>
+        <div class="ach-card-name">Мільонер</div>
+        <div class="ach-card-desc">Заробіть 10000 монет</div>
+        <div class="ach-card-rewards">
+          <span class="ach-reward coin">🪙 +1000</span>
+          <span class="ach-reward xp">⭐ +200 XP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCKED -->
+  <div class="section fade-in-2">
+    <div class="ach-section-title"><span class="section-dot orange"></span> Доступні</div>
+    <div class="ach-grid">
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Перша покупка</div><div class="ach-card-desc">Купіть 1 товар</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +100</span><span class="ach-reward xp">⭐ +25 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Шопоголік</div><div class="ach-card-desc">Купіть 10 товарів</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +300</span><span class="ach-reward xp">⭐ +100 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Геймер</div><div class="ach-card-desc">Зіграйте в 5 ігор</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +75</span><span class="ach-reward xp">⭐ +50 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Новачок в грі</div><div class="ach-card-desc">Наберіть 50 очок в іграх</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +100</span><span class="ach-reward xp">⭐ +50 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Професіонал</div><div class="ach-card-desc">Наберіть 100 очок в іграх</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +200</span><span class="ach-reward xp">⭐ +50 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Експерт</div><div class="ach-card-desc">Наберіть 250 очок в іграх</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +400</span><span class="ach-reward xp">⭐ +100 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Майстер</div><div class="ach-card-desc">Наберіть 500 очок в іграх</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +750</span><span class="ach-reward xp">⭐ +150 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Еліта</div><div class="ach-card-desc">Наберіть 750 очок в іграх</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +1000</span><span class="ach-reward xp">⭐ +200 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Легенда</div><div class="ach-card-desc">Наберіть 1000 очок в іграх</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +500</span><span class="ach-reward xp">⭐ +300 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Чемпіон</div><div class="ach-card-desc">Наберіть 2000 очок в іграх</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +2500</span><span class="ach-reward xp">⭐ +300 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Друг компанії</div><div class="ach-card-desc">15 днів підряд</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +500</span><span class="ach-reward xp">⭐ +0 XP</span></div></div>
+      <div class="ach-card locked"><span class="ach-lock">🔒</span><span class="ach-trophy dim">🏆</span><div class="ach-card-name">Покупатель</div><div class="ach-card-desc">Купіть товарів на 1000 монет</div><div class="ach-card-rewards"><span class="ach-reward coin">🪙 +300</span><span class="ach-reward xp">⭐ +75 XP</span></div></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">© 2024 Game Portal. Усі права захищені.</footer>
+</body>
+</html>

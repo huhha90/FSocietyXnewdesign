@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Ігри</title>
+  <meta name="description" content="FSocietyX — міні-ігри. Грайте та змагайтеся з іншими гравцями!"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../styles/main.css"/>
+  <style>
+    .games-hero {
+      text-align:center; padding:40px 20px;
+      background:linear-gradient(135deg,#130303 0%,#0a0a0a 100%);
+      border:1px solid #1e0505; border-radius:14px;
+      position:relative; overflow:hidden; margin-bottom:28px;
+    }
+    .games-hero::before {
+      content:''; position:absolute;
+      top:-60px; left:50%; transform:translateX(-50%);
+      width:400px; height:400px; border-radius:50%;
+      background:radial-gradient(circle,rgba(204,34,0,0.08) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .games-hero h2 { font-size:24px; font-weight:900; margin-bottom:6px; }
+    .games-hero p { font-size:13px; color:#666; }
+
+    .games-grid {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+      margin-bottom:28px;
+    }
+    .game-card {
+      background:#141414; border:1px solid #222;
+      border-radius:14px; overflow:hidden;
+      transition:all 0.2s; cursor:pointer;
+    }
+    .game-card:hover {
+      border-color:rgba(204,34,0,0.4);
+      transform:translateY(-4px);
+      box-shadow:0 12px 40px rgba(0,0,0,0.6);
+    }
+    .game-thumb {
+      height:140px; display:flex; align-items:center; justify-content:center;
+      font-size:56px; position:relative; overflow:hidden;
+    }
+    .game-thumb.dice  { background:linear-gradient(135deg,#1a0a00,#0a0a0a); }
+    .game-thumb.coin  { background:linear-gradient(135deg,#0a1a00,#0a0a0a); }
+    .game-thumb.roulette { background:linear-gradient(135deg,#000e1a,#0a0a0a); }
+    .game-thumb.slots { background:linear-gradient(135deg,#1a001a,#0a0a0a); }
+    .game-thumb.memory { background:linear-gradient(135deg,#1a1000,#0a0a0a); }
+    .game-thumb.snake { background:linear-gradient(135deg,#001a0a,#0a0a0a); }
+    .game-thumb-glow {
+      position:absolute; inset:0;
+      background:radial-gradient(circle at center, rgba(204,34,0,0.05) 0%, transparent 70%);
+    }
+    .game-body { padding:16px; }
+    .game-name { font-size:15px; font-weight:800; margin-bottom:4px; }
+    .game-desc { font-size:11px; color:#666; margin-bottom:12px; line-height:1.5; }
+    .game-meta {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:12px;
+    }
+    .game-bet { font-size:11px; color:#f0a500; font-weight:600; }
+    .game-win { font-size:11px; color:#4caf50; font-weight:600; }
+    .game-btn {
+      width:100%; padding:11px; border-radius:20px;
+      background:var(--accent-gradient);
+      border:none; color:#fff; font-size:13px; font-weight:700;
+      cursor:pointer; font-family:inherit; transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+    .game-btn:hover { background:var(--accent-gradient); transform:scale(1.05) translateY(-2px); box-shadow:0 8px 25px var(--accent-glow); }
+    .game-btn:active { transform:scale(0.95); }
+
+    /* MODAL */
+    .game-modal {
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,0.85); z-index:2000;
+      align-items:center; justify-content:center;
+      backdrop-filter:blur(6px);
+    }
+    .game-modal.open { display:flex; }
+    .game-modal-box {
+      background:#141414; border:1px solid #252525;
+      border-radius:16px; padding:32px; width:100%; max-width:440px;
+      animation:fadeInUp 0.3s ease;
+    }
+    .gm-title { font-size:20px; font-weight:900; margin-bottom:4px; }
+    .gm-sub { font-size:12px; color:#666; margin-bottom:24px; }
+    
+    /* DICE GAME */
+    .dice-area { text-align:center; }
+    .dice-display { font-size:72px; margin:16px 0; animation:dice-roll 0.3s ease; }
+    @keyframes dice-roll {
+      0%,100%{transform:scale(1) rotate(0deg)}
+      50%{transform:scale(1.2) rotate(20deg)}
+    }
+    .dice-bet { display:flex; align-items:center; gap:8px; margin-bottom:16px; justify-content:center; }
+    .dice-bet input {
+      width:90px; padding:8px 12px;
+      background:rgba(255,255,255,0.05); border:1px solid #333;
+      border-radius:7px; color:#e8e8e8; font-size:14px; font-family:inherit;
+      text-align:center; outline:none;
+    }
+    .dice-bet label { font-size:12px; color:#777; }
+    .dice-result { font-size:14px; font-weight:700; margin:12px 0; min-height:20px; }
+    .dice-result.win { color:#4caf50; }
+    .dice-result.lose { color:#cc2200; }
+
+    .gm-close {
+      position:absolute; top:16px; right:16px;
+      background:rgba(255,255,255,0.05); border:1px solid #252525;
+      border-radius:6px; color:#888; font-size:16px;
+      width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all 0.2s;
+    }
+    .gm-close:hover { color:#fff; border-color:#444; }
+    .game-modal-box { position:relative; }
+
+    /* COIN FLIP */
+    .coin-area { text-align:center; }
+    .coin-flip { font-size:72px; margin:16px 0; display:inline-block; }
+    .coin-flip.flipping { animation:flip 0.6s ease; }
+    @keyframes flip { 0%,100%{transform:rotateY(0)} 50%{transform:rotateY(180deg)} }
+    .coin-choice { display:flex; gap:10px; justify-content:center; margin-bottom:14px; }
+    .coin-btn {
+      flex:1; padding:10px; border-radius:20px; border:1px solid var(--border-color);
+      background:transparent; color:var(--text-secondary); font-size:13px; font-weight:600;
+      cursor:pointer; transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-family:inherit;
+    }
+    .coin-btn.selected { background:var(--accent-glow); border-color:var(--accent-color); color:var(--text-primary); transform:scale(1.05); }
+    .coin-btn:hover { border-color:var(--text-primary); color:var(--text-primary); transform:scale(1.05); }
+    .coin-btn:active { transform:scale(0.95); }
+
+    @media(max-width:768px){
+      .games-grid { grid-template-columns:1fr; }
+    }
+  </style>
+
+<script src="../scripts/theme.js"></script>
+<script src="../scripts/settings.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">F<span>Society</span>X</a>
+    <div class="nav-status"><span class="status-dot"></span><span>FSocietyX Онлайн</span></div>
+    <div class="nav-links">
+      <a href="../dashboard.html" class="nav-link">Головна</a>
+      
+      <a href="shop.html" class="nav-link">Магазин</a>
+      <a href="leaderboard.html" class="nav-link">Лідерборд</a>
+      <a href="inventory.html" class="nav-link">Інвентар</a>
+      <a href="subscription.html" class="nav-link">Підписка</a>
+      <a href="achievements.html" class="nav-link">Досягнення</a>
+      <a href="games.html" class="nav-link active">Ігри</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-stats">
+      <div class="nav-stat">🪙 <span id="nav-coins">10850</span></div>
+      <span class="nav-badge vip">VIP</span>
+      <div class="nav-user-dropdown" tabindex="0">
+        <div class="nav-user-toggle">
+          <div class="nav-user-av" id="nav-av-mini">H</div>
+          <span class="nav-user-name">huhha</span>
+          <span class="nav-user-arrow">▼</span>
+        </div>
+        <div class="nav-user-menu">
+          <div class="nu-item" onclick="location.href='profile.html'">👤 Мій профіль</div>
+          <div class="nu-item" onclick="location.href='inventory.html'">🎒 Інвентар</div>
+          <div class="nu-divider"></div>
+          <div class="nu-label">Інші акаунти</div>
+          <div class="nu-item">
+             <div class="nu-av av-alt">S</div>
+             <span>sladka_buloska</span>
+          </div>
+          <div class="nu-item">
+             <div class="nu-av" style="background:linear-gradient(135deg,#cc2200,#ff4400)">A</div>
+             <span>admin</span>
+          </div>
+          <div class="nu-item text-red" onclick="location.href='../login.html'">+ Додати акаунт</div>
+          <div class="nu-item" onclick="openSettings()">⚙️ Налаштування</div>
+          <div class="nu-divider"></div>
+          <div class="nu-item" onclick="location.href='../index.html'">↪️ Вихід</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="page-container">
+  <div class="page-header fade-in">
+    <div class="page-title">
+      <span>🎮</span> Ігри
+    </div>
+    <div style="font-size:13px;color:#666">Грайте та заробляйте монети!</div>
+  </div>
+
+  <div class="games-hero fade-in-1">
+    <h2>🎮 Міні-ігри FSocietyX</h2>
+    <p>Ваш баланс: 🪙 <strong id="balance-display" style="color:#f0a500">10850</strong> монет</p>
+  </div>
+
+  <div class="games-grid fade-in-2">
+
+    <!-- DICE -->
+    <div class="game-card" onclick="openGame('dice')">
+      <div class="game-thumb dice">
+        <div class="game-thumb-glow"></div>
+        🎲
+      </div>
+      <div class="game-body">
+        <div class="game-name">Кубики</div>
+        <div class="game-desc">Кидайте кубик і виграйте монети. Вгадайте парне або непарне!</div>
+        <div class="game-meta">
+          <span class="game-bet">🪙 Ставка: 10-500</span>
+          <span class="game-win">🏆 x2 виграш</span>
+        </div>
+        <button class="game-btn" id="dice-play-btn">🎲 Грати</button>
+      </div>
+    </div>
+
+    <!-- COIN FLIP -->
+    <div class="game-card" onclick="openGame('coin')">
+      <div class="game-thumb coin">
+        <div class="game-thumb-glow"></div>
+        🪙
+      </div>
+      <div class="game-body">
+        <div class="game-name">Монетка</div>
+        <div class="game-desc">Підкиньте монету. Орел чи решка — ваш вибір вирішує долю!</div>
+        <div class="game-meta">
+          <span class="game-bet">🪙 Ставка: 10-1000</span>
+          <span class="game-win">🏆 x2 виграш</span>
+        </div>
+        <button class="game-btn" id="coin-play-btn">🪙 Грати</button>
+      </div>
+    </div>
+
+    <!-- ROULETTE -->
+    <div class="game-card" onclick="openGame('roulette')">
+      <div class="game-thumb roulette">
+        <div class="game-thumb-glow"></div>
+        🎡
+      </div>
+      <div class="game-body">
+        <div class="game-name">Рулетка</div>
+        <div class="game-desc">Оберіть колір і крутіть колесо. Червоне або чорне!</div>
+        <div class="game-meta">
+          <span class="game-bet">🪙 Ставка: 50-2000</span>
+          <span class="game-win">🏆 x2 виграш</span>
+        </div>
+        <button class="game-btn" id="roulette-play-btn">🎡 Грати</button>
+      </div>
+    </div>
+
+    <!-- SLOTS -->
+    <div class="game-card" onclick="openGame('slots')">
+      <div class="game-thumb slots">
+        <div class="game-thumb-glow"></div>
+        🎰
+      </div>
+      <div class="game-body">
+        <div class="game-name">Слоти</div>
+        <div class="game-desc">Крутіть барабани та зберіть виграшну комбінацію!</div>
+        <div class="game-meta">
+          <span class="game-bet">🪙 Ставка: 25-500</span>
+          <span class="game-win">🏆 до x10</span>
+        </div>
+        <button class="game-btn" id="slots-play-btn">🎰 Грати</button>
+      </div>
+    </div>
+
+    <!-- MEMORY -->
+    <div class="game-card" onclick="openGame('memory')">
+      <div class="game-thumb memory">
+        <div class="game-thumb-glow"></div>
+        🃏
+      </div>
+      <div class="game-body">
+        <div class="game-name">Пам'ять</div>
+        <div class="game-desc">Знайдіть усі пари карт. Більше пар — більший приз!</div>
+        <div class="game-meta">
+          <span class="game-bet">🪙 Ставка: 20</span>
+          <span class="game-win">🏆 до x5</span>
+        </div>
+        <button class="game-btn" id="memory-play-btn">🃏 Грати</button>
+      </div>
+    </div>
+
+    <!-- SNAKE -->
+    <div class="game-card" onclick="openGame('snake')">
+      <div class="game-thumb snake">
+        <div class="game-thumb-glow"></div>
+        🐍
+      </div>
+      <div class="game-body">
+        <div class="game-name">Змійка</div>
+        <div class="game-desc">Класична змійка. Збирайте їжу та не врізайтеся в стіни!</div>
+        <div class="game-meta">
+          <span class="game-bet">🪙 Вхід: 10</span>
+          <span class="game-win">🏆 за очки</span>
+        </div>
+        <button class="game-btn" id="snake-play-btn">🐍 Грати</button>
+      </div>
+    </div>
+
+    <!-- MINES -->
+    <div class="game-card" onclick="openGame('mines')">
+      <div class="game-thumb" style="background:linear-gradient(135deg,#1a1a00,#0a0a0a);">
+        <div class="game-thumb-glow"></div>
+        💣
+      </div>
+      <div class="game-body">
+        <div class="game-name">Міни</div>
+        <div class="game-desc">Шукайте кристали та уникайте бомб. Більше кристалів — більший множник!</div>
+        <div class="game-meta">
+          <span class="game-bet">🪙 Ставка: 10-1000</span>
+          <span class="game-win">🏆 до x50</span>
+        </div>
+        <button class="game-btn">💣 Грати</button>
+      </div>
+    </div>
+
+    <!-- BLACKJACK -->
+    <div class="game-card" onclick="openGame('blackjack')">
+      <div class="game-thumb" style="background:linear-gradient(135deg,#1a0000,#0a0a0a);">
+        <div class="game-thumb-glow"></div>
+        ♠️
+      </div>
+      <div class="game-body">
+        <div class="game-name">Блекджек (21)</div>
+        <div class="game-desc">Зберіть 21 очко, обіграйте дилера та заберіть банк!</div>
+        <div class="game-meta">
+          <span class="game-bet">🪙 Ставка: 50-5000</span>
+          <span class="game-win">🏆 x2 виграш</span>
+        </div>
+        <button class="game-btn">♠️ Грати</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- DICE MODAL -->
+<div class="game-modal" id="modal-dice">
+  <div class="game-modal-box">
+    <div class="gm-close" onclick="closeGame('dice')">✕</div>
+    <div class="gm-title">🎲 Кубики</div>
+    <div class="gm-sub">Вгадайте парне чи непарне число на кубику</div>
+    <div class="dice-area">
+      <div class="dice-display" id="dice-face">🎲</div>
+      <div class="dice-bet">
+        <label>Ставка:</label>
+        <input type="number" id="dice-bet-input" value="50" min="10" max="500"/>
+        <span style="color:#f0a500;font-size:13px">🪙</span>
+      </div>
+      <div class="coin-choice">
+        <button class="coin-btn" id="btn-even" onclick="selectChoice('even')">Парне</button>
+        <button class="coin-btn" id="btn-odd" onclick="selectChoice('odd')">Непарне</button>
+      </div>
+      <div class="dice-result" id="dice-result"></div>
+      <button class="btn btn-red btn-full" id="dice-roll-btn" onclick="rollDice()" style="margin-top:4px">🎲 Кидати!</button>
+    </div>
+  </div>
+</div>
+
+<!-- COIN MODAL -->
+<div class="game-modal" id="modal-coin">
+  <div class="game-modal-box">
+    <div class="gm-close" onclick="closeGame('coin')">✕</div>
+    <div class="gm-title">🪙 Монетка</div>
+    <div class="gm-sub">Оберіть орла або решку</div>
+    <div class="coin-area">
+      <div class="coin-flip" id="coin-face">🪙</div>
+      <div class="dice-bet">
+        <label>Ставка:</label>
+        <input type="number" id="coin-bet-input" value="100" min="10" max="1000"/>
+        <span style="color:#f0a500;font-size:13px">🪙</span>
+      </div>
+      <div class="coin-choice">
+        <button class="coin-btn" id="btn-heads" onclick="selectCoin('heads')">🦅 Орел</button>
+        <button class="coin-btn" id="btn-tails" onclick="selectCoin('tails')">🌊 Решка</button>
+      </div>
+      <div class="dice-result" id="coin-result"></div>
+      <button class="btn btn-red btn-full" id="coin-flip-btn" onclick="flipCoin()" style="margin-top:8px">🪙 Підкидати!</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLOTS MODAL -->
+<div class="game-modal" id="modal-slots">
+  <div class="game-modal-box">
+    <div class="gm-close" onclick="closeGame('slots')">✕</div>
+    <div class="gm-title">🎰 Слоти</div>
+    <div class="gm-sub">Зберіть однакові символи</div>
+    <div style="text-align:center">
+      <div id="slots-display" style="font-size:48px;letter-spacing:12px;margin:20px 0;padding:16px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid #222">🍒 🍋 🎯</div>
+      <div class="dice-bet" style="justify-content:center;margin-bottom:14px">
+        <label>Ставка:</label>
+        <input type="number" id="slots-bet-input" value="25" min="25" max="500"/>
+        <span style="color:#f0a500">🪙</span>
+      </div>
+      <div class="dice-result" id="slots-result"></div>
+      <button class="btn btn-red btn-full" id="slots-spin-btn" onclick="spinSlots()">🎰 Крутити!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROULETTE MODAL -->
+<div class="game-modal" id="modal-roulette">
+  <div class="game-modal-box">
+    <div class="gm-close" onclick="closeGame('roulette')">✕</div>
+    <div class="gm-title">🎡 Рулетка</div>
+    <div class="gm-sub">Оберіть колір і крутіть колесо</div>
+    <div style="text-align:center">
+      <div id="roulette-display" style="font-size:72px;margin:16px 0">🎡</div>
+      <div class="dice-bet" style="justify-content:center;margin-bottom:14px">
+        <label>Ставка:</label>
+        <input type="number" id="roulette-bet-input" value="100" min="50" max="2000"/>
+        <span style="color:#f0a500">🪙</span>
+      </div>
+      <div class="coin-choice">
+        <button class="coin-btn" id="btn-red" onclick="selectColor('red')" style="color:#ff4444">🔴 Червоне</button>
+        <button class="coin-btn" id="btn-black" onclick="selectColor('black')" style="color:#aaa">⚫ Чорне</button>
+        <button class="coin-btn" id="btn-green" onclick="selectColor('green')" style="color:#4caf50">🟢 Зелене x14</button>
+      </div>
+      <div class="dice-result" id="roulette-result" style="margin-top:10px"></div>
+      <button class="btn btn-red btn-full" id="roulette-spin-btn" onclick="spinRoulette()" style="margin-top:8px">🎡 Крутити!</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">© 2024 Game Portal. Усі права захищені.</footer>
+
+<script>
+let balance = 10850;
+let diceChoice = null, coinChoice = null, colorChoice = null;
+
+function updateBalance(){ 
+  document.getElementById('nav-coins').textContent = balance.toLocaleString('uk');
+  document.getElementById('balance-display').textContent = balance.toLocaleString('uk');
+}
+
+function openGame(name){ document.getElementById('modal-'+name).classList.add('open'); }
+function closeGame(name){ document.getElementById('modal-'+name).classList.remove('open'); }
+
+// Click outside to close
+document.querySelectorAll('.game-modal').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// DICE
+function selectChoice(c){
+  diceChoice=c;
+  document.getElementById('btn-even').classList.toggle('selected',c==='even');
+  document.getElementById('btn-odd').classList.toggle('selected',c==='odd');
+}
+function rollDice(){
+  if(!diceChoice){ alert('Оберіть парне або непарне!'); return; }
+  const bet = parseInt(document.getElementById('dice-bet-input').value)||50;
+  if(bet>balance){ document.getElementById('dice-result').textContent='❌ Недостатньо монет!'; document.getElementById('dice-result').className='dice-result lose'; return; }
+  const btn=document.getElementById('dice-roll-btn'); btn.disabled=true;
+  const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  let count=0;
+  const interval=setInterval(()=>{
+    document.getElementById('dice-face').textContent=faces[Math.floor(Math.random()*6)];
+    if(++count>10){
+      clearInterval(interval);
+      const roll=Math.floor(Math.random()*6)+1;
+      document.getElementById('dice-face').textContent=faces[roll-1];
+      const isEven=roll%2===0;
+      const win=(diceChoice==='even')===isEven;
+      const el=document.getElementById('dice-result');
+      if(win){ balance+=bet; el.textContent=`✅ Число ${roll}! Ви виграли 🪙+${bet}`; el.className='dice-result win'; }
+      else    { balance-=bet; el.textContent=`❌ Число ${roll}. Ви програли 🪙-${bet}`; el.className='dice-result lose'; }
+      updateBalance(); btn.disabled=false;
+    }
+  },80);
+}
+
+// COIN
+function selectCoin(c){
+  coinChoice=c;
+  document.getElementById('btn-heads').classList.toggle('selected',c==='heads');
+  document.getElementById('btn-tails').classList.toggle('selected',c==='tails');
+}
+function flipCoin(){
+  if(!coinChoice){ alert('Оберіть орла або решку!'); return; }
+  const bet=parseInt(document.getElementById('coin-bet-input').value)||100;
+  if(bet>balance){ document.getElementById('coin-result').textContent='❌ Недостатньо монет!'; return; }
+  const btn=document.getElementById('coin-flip-btn'); btn.disabled=true;
+  const face=document.getElementById('coin-face');
+  let count=0;
+  const interval=setInterval(()=>{
+    face.textContent=Math.random()>.5?'🪙':'💫';
+    face.classList.add('flipping');
+    if(++count>8){
+      clearInterval(interval);
+      const result=Math.random()>.5?'heads':'tails';
+      face.textContent=result==='heads'?'🦅':'🌊';
+      face.classList.remove('flipping');
+      const win=result===coinChoice;
+      const el=document.getElementById('coin-result');
+      if(win){ balance+=bet; el.textContent=`✅ ${result==='heads'?'Орел':'Решка'}! Виграш 🪙+${bet}`; el.className='dice-result win'; }
+      else    { balance-=bet; el.textContent=`❌ ${result==='heads'?'Орел':'Решка'}. Програш 🪙-${bet}`; el.className='dice-result lose'; }
+      updateBalance(); btn.disabled=false;
+    }
+  },100);
+}
+
+// SLOTS
+const slotSymbols=['🍒','🍋','🎯','💎','⭐','🔥','7️⃣'];
+function spinSlots(){
+  const bet=parseInt(document.getElementById('slots-bet-input').value)||25;
+  if(bet>balance){ document.getElementById('slots-result').textContent='❌ Недостатньо монет!'; return; }
+  balance-=bet; updateBalance();
+  const btn=document.getElementById('slots-spin-btn'); btn.disabled=true;
+  const display=document.getElementById('slots-display');
+  let count=0;
+  const interval=setInterval(()=>{
+    const s1=slotSymbols[Math.floor(Math.random()*slotSymbols.length)];
+    const s2=slotSymbols[Math.floor(Math.random()*slotSymbols.length)];
+    const s3=slotSymbols[Math.floor(Math.random()*slotSymbols.length)];
+    display.textContent=`${s1} ${s2} ${s3}`;
+    if(++count>15){
+      clearInterval(interval);
+      const r=Math.random();
+      let s1f,s2f,s3f,mult=0;
+      if(r<0.05){ s1f=s2f=s3f='💎'; mult=10; }
+      else if(r<0.12){ s1f=s2f=s3f='7️⃣'; mult=7; }
+      else if(r<0.22){ s1f=s2f=s3f='⭐'; mult=5; }
+      else if(r<0.35){ s1f=s2f=s3f='🔥'; mult=3; }
+      else if(r<0.5){ s1f=s2f=slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; s3f=s1f; mult=2; }
+      else { s1f=slotSymbols[Math.floor(Math.random()*7)]; s2f=slotSymbols[Math.floor(Math.random()*7)]; s3f=slotSymbols[Math.floor(Math.random()*7)]; while(s3f===s2f&&s2f===s1f)s3f=slotSymbols[Math.floor(Math.random()*7)]; }
+      display.textContent=`${s1f} ${s2f} ${s3f}`;
+      const el=document.getElementById('slots-result');
+      if(mult>0){ const win=bet*mult; balance+=win; el.textContent=`✅ Джекпот! x${mult} = 🪙+${win}`; el.className='dice-result win'; }
+      else { el.textContent='❌ Немає комбінації. Спробуйте ще!'; el.className='dice-result lose'; }
+      updateBalance(); btn.disabled=false;
+    }
+  },80);
+}
+
+// ROULETTE
+function selectColor(c){
+  colorChoice=c;
+  ['red','black','green'].forEach(x=>document.getElementById('btn-'+x).classList.toggle('selected',x===c));
+}
+function spinRoulette(){
+  if(!colorChoice){ alert('Оберіть колір!'); return; }
+  const bet=parseInt(document.getElementById('roulette-bet-input').value)||100;
+  if(bet>balance){ document.getElementById('roulette-result').textContent='❌ Недостатньо монет!'; return; }
+  const btn=document.getElementById('roulette-spin-btn'); btn.disabled=true;
+  const display=document.getElementById('roulette-display');
+  let count=0;
+  const emojis=['🔴','⚫','🟢'];
+  const interval=setInterval(()=>{
+    display.textContent=emojis[Math.floor(Math.random()*3)];
+    if(++count>12){
+      clearInterval(interval);
+      const r=Math.random();
+      let result = r<0.47?'red': r<0.94?'black':'green';
+      const emMap={red:'🔴',black:'⚫',green:'🟢'};
+      display.textContent=emMap[result];
+      const el=document.getElementById('roulette-result');
+      if(result===colorChoice){
+        const mult=result==='green'?14:2;
+        const win=bet*mult; balance+=win;
+        el.textContent=`✅ ${emMap[result]} Виграш! x${mult} = 🪙+${win}`; el.className='dice-result win';
+      } else {
+        balance-=bet;
+        el.textContent=`❌ ${emMap[result]}. Програш 🪙-${bet}`; el.className='dice-result lose';
+      }
+      updateBalance(); btn.disabled=false;
+    }
+  },90);
+}
+</script>
+</body>
+</html>

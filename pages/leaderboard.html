@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Таблиця лідерів</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../styles/main.css"/>
+  <style>
+    .tabs-center { display:flex; justify-content:center; margin-bottom:24px; }
+
+    .lb-table { display:flex; flex-direction:column; gap:8px; }
+
+    .lb-row {
+      display:flex; align-items:center; gap:14px;
+      background:#141414; border:1px solid #222;
+      border-radius:12px; padding:14px 20px;
+      transition:all 0.18s; position:relative; overflow:hidden;
+    }
+    .lb-row::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px; }
+    .lb-row:hover { border-color:#2a2a2a; transform:translateX(3px); }
+    .lb-row.rank-1 { border-color:rgba(255,215,0,0.2); background:linear-gradient(90deg,rgba(255,215,0,0.04),#141414); }
+    .lb-row.rank-1::before { background:#ffd700; }
+    .lb-row.rank-2 { border-color:rgba(192,192,192,0.15); }
+    .lb-row.rank-2::before { background:#c0c0c0; }
+    .lb-row.rank-3::before { background:#cd7f32; }
+
+    .lb-rank { font-size:22px; width:36px; text-align:center; flex-shrink:0; }
+    .lb-avatar {
+      width:42px; height:42px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; font-weight:900; flex-shrink:0;
+    }
+    .lb-avatar.admin-av { background:linear-gradient(135deg,#cc2200,#ff4400); }
+    .lb-avatar.huhha-av { background:linear-gradient(135deg,#1a1a1a,#2a2a2a); border:2px solid #333; }
+
+    .lb-info { flex:1; }
+    .lb-name { font-size:14px; font-weight:800; margin-bottom:3px; }
+    .lb-role { display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; }
+    .lb-role.super { background:rgba(59,130,246,0.15); color:#60a5fa; }
+
+    .lb-stats { display:flex; gap:24px; align-items:center; }
+    .lb-stat { text-align:center; }
+    .lb-stat-value { font-size:15px; font-weight:800; color:#e8e8e8; }
+    .lb-stat-label { font-size:10px; color:#555; text-transform:uppercase; letter-spacing:0.5px; }
+
+    .lb-status { flex-shrink:0; }
+  </style>
+
+<script src="../scripts/theme.js"></script>
+<script src="../scripts/settings.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">F<span>Society</span>X</a>
+    <div class="nav-status"><span class="status-dot"></span><span>FSocietyX Онлайн</span></div>
+    <div class="nav-links">
+      <a href="../dashboard.html" class="nav-link">Головна</a>
+      
+      <a href="shop.html" class="nav-link">Магазин</a>
+      <a href="leaderboard.html" class="nav-link active">Лідерборд</a>
+      <a href="inventory.html" class="nav-link">Інвентар</a>
+      <a href="subscription.html" class="nav-link">Підписка</a>
+      <a href="achievements.html" class="nav-link">Досягнення</a>
+      <a href="games.html" class="nav-link">Ігри</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-stats">
+      <div class="nav-stat">🪙 10850</div>
+      <span class="nav-badge vip">VIP</span>
+      <div class="nav-user-dropdown" tabindex="0">
+        <div class="nav-user-toggle">
+          <div class="nav-user-av" id="nav-av-mini">H</div>
+          <span class="nav-user-name">huhha</span>
+          <span class="nav-user-arrow">▼</span>
+        </div>
+        <div class="nav-user-menu">
+          <div class="nu-item" onclick="location.href='profile.html'">👤 Мій профіль</div>
+          <div class="nu-item" onclick="location.href='inventory.html'">🎒 Інвентар</div>
+          <div class="nu-divider"></div>
+          <div class="nu-label">Інші акаунти</div>
+          <div class="nu-item">
+             <div class="nu-av av-alt">S</div>
+             <span>sladka_buloska</span>
+          </div>
+          <div class="nu-item">
+             <div class="nu-av" style="background:linear-gradient(135deg,#cc2200,#ff4400)">A</div>
+             <span>admin</span>
+          </div>
+          <div class="nu-item text-red" onclick="location.href='../login.html'">+ Додати акаунт</div>
+          <div class="nu-item" onclick="openSettings()">⚙️ Налаштування</div>
+          <div class="nu-divider"></div>
+          <div class="nu-item" onclick="location.href='../index.html'">↪️ Вихід</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="page-container">
+  <div class="page-header fade-in">
+    <div class="page-title">🏆 Таблиця лідерів</div>
+    <div style="font-size:13px;color:#555">Найкращі гравці</div>
+  </div>
+
+  <div class="tabs-center fade-in-1">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'level')">По рівню</button>
+      <button class="tab" onclick="switchTab(this,'coins')">По монетам</button>
+      <button class="tab" onclick="switchTab(this,'games')">По іграх</button>
+      <button class="tab" onclick="switchTab(this,'online')">Онлайн</button>
+    </div>
+  </div>
+
+  <div class="lb-table fade-in-2" id="lb-table"></div>
+</main>
+
+<footer class="footer">© 2024 Game Portal. Усі права захищені.</footer>
+
+<script>
+const data = {
+  level: [
+    { rank:1, emoji:'🥇', name:'admin', role:'Супер', roleClass:'super', av:'A', avClass:'admin-av', level:1002, xp:1001009, coins:1003549, games:57, online:true },
+    { rank:2, emoji:'🥈', name:'huhha', role:'', roleClass:'', av:'H', avClass:'huhha-av', level:100, xp:0, coins:10850, games:0, online:true },
+  ],
+  coins: [
+    { rank:1, emoji:'🥇', name:'admin', role:'Супер', roleClass:'super', av:'A', avClass:'admin-av', level:1002, xp:1001009, coins:1003549, games:57, online:true },
+    { rank:2, emoji:'🥈', name:'huhha', role:'', roleClass:'', av:'H', avClass:'huhha-av', level:100, xp:0, coins:10850, games:0, online:true },
+  ],
+  games: [
+    { rank:1, emoji:'🥇', name:'admin', role:'Супер', roleClass:'super', av:'A', avClass:'admin-av', level:1002, xp:1001009, coins:1003549, games:57, online:true },
+    { rank:2, emoji:'🥈', name:'huhha', role:'', roleClass:'', av:'H', avClass:'huhha-av', level:100, xp:0, coins:10850, games:0, online:true },
+  ],
+  online: [
+    { rank:1, emoji:'🥇', name:'admin', role:'Супер', roleClass:'super', av:'A', avClass:'admin-av', level:1002, xp:1001009, coins:1003549, games:57, online:true },
+    { rank:2, emoji:'🥈', name:'huhha', role:'', roleClass:'', av:'H', avClass:'huhha-av', level:100, xp:0, coins:10850, games:0, online:true },
+  ]
+};
+
+function renderTable(key){
+  const rows = data[key];
+  const rankClass = ['','rank-1','rank-2','rank-3'];
+  document.getElementById('lb-table').innerHTML = rows.map((p,i)=>`
+    <div class="lb-row ${rankClass[i+1]||''} fade-in">
+      <div class="lb-rank">${p.emoji}</div>
+      <div class="lb-avatar ${p.avClass}">${p.av}</div>
+      <div class="lb-info">
+        <div class="lb-name">${p.name}</div>
+        ${p.role ? `<span class="lb-role ${p.roleClass}">🔵 ${p.role}</span>` : ''}
+      </div>
+      <div class="lb-stats">
+        <div class="lb-stat"><div class="lb-stat-value">${p.level}</div><div class="lb-stat-label">Рівень</div></div>
+        <div class="lb-stat"><div class="lb-stat-value">${p.xp.toLocaleString('uk')}</div><div class="lb-stat-label">XP</div></div>
+        <div class="lb-stat"><div class="lb-stat-value">🪙 ${p.coins.toLocaleString('uk')}</div><div class="lb-stat-label">Монети</div></div>
+      </div>
+      <div class="lb-status">
+        <span class="online-badge ${p.online?'online':'offline'}">${p.online?'● Онлайн':'○ Офлайн'}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchTab(el, key){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderTable(key);
+}
+
+renderTable('level');
+</script>
+</body>
+</html>

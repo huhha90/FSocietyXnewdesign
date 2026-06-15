@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Магазин</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../styles/main.css"/>
+  <style>
+    .balance-bar {
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      padding:14px 24px; background:#141414; border:1px solid #222;
+      border-radius:12px; margin-bottom:24px; width:fit-content; margin-left:auto; margin-right:auto;
+    }
+    .balance-bar .bal-icon { font-size:22px; }
+    .balance-bar .bal-amount { font-size:22px; font-weight:900; color:#f0a500; }
+    .balance-bar .bal-label { font-size:12px; color:#555; }
+
+    .shop-section { margin-bottom:28px; }
+    .shop-section-title {
+      display:flex; align-items:center; gap:8px;
+      font-size:13px; font-weight:800; color:#e8e8e8;
+      text-transform:uppercase; letter-spacing:0.8px;
+      margin-bottom:14px; padding-left:2px;
+    }
+    .shop-section-title::before { content:''; width:3px; height:16px; background:linear-gradient(135deg,#cc2200,#ff5500); border-radius:2px; }
+
+    .shop-grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+    .shop-grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+
+    .shop-card {
+      background:#141414; border:1px solid #222;
+      border-radius:12px; overflow:hidden;
+      transition:all 0.18s; display:flex; flex-direction:column;
+    }
+    .shop-card:hover { border-color:rgba(204,34,0,0.35); transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+    .shop-card-icon {
+      height:90px; display:flex; align-items:center; justify-content:center;
+      font-size:36px; position:relative;
+    }
+    .shop-card-icon.boost-green { background:linear-gradient(135deg,#002a0a,#0a0a0a); }
+    .shop-card-icon.boost-yellow { background:linear-gradient(135deg,#2a2000,#0a0a0a); }
+    .shop-card-icon.skin-purple { background:linear-gradient(135deg,#1a0028,#0a0a0a); }
+    .shop-card-price {
+      position:absolute; top:8px; right:8px;
+      display:flex; align-items:center; gap:3px;
+      background:rgba(0,0,0,0.7); padding:3px 8px; border-radius:20px;
+      font-size:11px; font-weight:800; color:#f0a500;
+    }
+    .shop-card-price .dot { width:5px; height:5px; border-radius:50%; background:#f0a500; }
+    .shop-card-body { padding:12px; flex:1; display:flex; flex-direction:column; }
+    .shop-card-name { font-size:12px; font-weight:800; margin-bottom:3px; }
+    .shop-card-desc { font-size:10px; color:#555; flex:1; margin-bottom:10px; }
+    .shop-card-btn {
+      width:100%; padding:8px; border-radius:7px;
+      background:linear-gradient(135deg,#cc2200,#e03300);
+      border:none; color:#fff; font-size:12px; font-weight:700;
+      cursor:pointer; font-family:inherit; transition:all 0.18s;
+    }
+    .shop-card-btn:hover { background:linear-gradient(135deg,#e03300,#ff4400); transform:translateY(-1px); box-shadow:0 4px 14px rgba(204,34,0,0.35); }
+
+    /* MODAL */
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,0.82); z-index:2000;
+      align-items:center; justify-content:center;
+      backdrop-filter:blur(6px);
+    }
+    .modal-overlay.open { display:flex; }
+    .modal-box {
+      background:#161616; border:1px solid #282828;
+      border-radius:16px; padding:28px; width:100%; max-width:380px;
+      animation:fadeInUp 0.25s ease;
+    }
+    .modal-title { font-size:16px; font-weight:800; margin-bottom:6px; }
+    .modal-desc { font-size:13px; color:#777; margin-bottom:20px; }
+    .modal-price { font-size:22px; font-weight:900; color:#f0a500; margin-bottom:20px; }
+    .modal-btns { display:flex; gap:10px; }
+    .modal-btns .btn { flex:1; }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:24px; right:24px; z-index:3000;
+      background:#141414; border:1px solid #252525; border-radius:10px;
+      padding:12px 18px; font-size:13px; font-weight:600; color:#e8e8e8;
+      box-shadow:0 8px 32px rgba(0,0,0,0.5);
+      transform:translateY(20px); opacity:0; transition:all 0.25s;
+      display:flex; align-items:center; gap:8px;
+    }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast.success { border-color:rgba(76,175,80,0.3); }
+    .toast.error   { border-color:rgba(204,34,0,0.3); }
+
+    @media(max-width:900px){ .shop-grid-5{grid-template-columns:repeat(2,1fr);} .shop-grid-4{grid-template-columns:repeat(2,1fr);} }
+  </style>
+
+<script src="../scripts/theme.js"></script>
+<script src="../scripts/settings.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">F<span>Society</span>X</a>
+    <div class="nav-status"><span class="status-dot"></span><span>FSocietyX Онлайн</span></div>
+    <div class="nav-links">
+      <a href="../dashboard.html" class="nav-link">Головна</a>
+      
+      <a href="shop.html" class="nav-link active">Магазин</a>
+      <a href="leaderboard.html" class="nav-link">Лідерборд</a>
+      <a href="inventory.html" class="nav-link">Інвентар</a>
+      <a href="subscription.html" class="nav-link">Підписка</a>
+      <a href="achievements.html" class="nav-link">Досягнення</a>
+      <a href="games.html" class="nav-link">Ігри</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-stats">
+      <div class="nav-stat">🪙 <span id="nav-coins">10850</span></div>
+      <span class="nav-badge vip">VIP</span>
+      <div class="nav-user-dropdown" tabindex="0">
+        <div class="nav-user-toggle">
+          <div class="nav-user-av" id="nav-av-mini">H</div>
+          <span class="nav-user-name">huhha</span>
+          <span class="nav-user-arrow">▼</span>
+        </div>
+        <div class="nav-user-menu">
+          <div class="nu-item" onclick="location.href='profile.html'">👤 Мій профіль</div>
+          <div class="nu-item" onclick="location.href='inventory.html'">🎒 Інвентар</div>
+          <div class="nu-divider"></div>
+          <div class="nu-label">Інші акаунти</div>
+          <div class="nu-item">
+             <div class="nu-av av-alt">S</div>
+             <span>sladka_buloska</span>
+          </div>
+          <div class="nu-item">
+             <div class="nu-av" style="background:linear-gradient(135deg,#cc2200,#ff4400)">A</div>
+             <span>admin</span>
+          </div>
+          <div class="nu-item text-red" onclick="location.href='../login.html'">+ Додати акаунт</div>
+          <div class="nu-item" onclick="openSettings()">⚙️ Налаштування</div>
+          <div class="nu-divider"></div>
+          <div class="nu-item" onclick="location.href='../index.html'">↪️ Вихід</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="page-container">
+  <div class="page-header fade-in">
+    <div class="page-title">🛒 Магазин</div>
+    <div style="font-size:13px;color:#555">Купуйте найкращі товари для гри</div>
+  </div>
+
+  <div class="balance-bar fade-in-1">
+    <span class="bal-icon">🪙</span>
+    <span class="bal-amount" id="balance">10850</span>
+    <span class="bal-label">Баланс монет</span>
+  </div>
+
+  <!-- BOOSTS -->
+  <div class="shop-section fade-in-2">
+    <div class="shop-section-title">⚡ Бусти</div>
+    <div class="shop-grid-5">
+      <div class="shop-card">
+        <div class="shop-card-icon boost-green">⚡<div class="shop-card-price"><span class="dot"></span>300</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">XP Буст x2</div>
+          <div class="shop-card-desc">Удвоює досвід</div>
+          <button class="shop-card-btn" onclick="openBuy('XP Буст x2',300,'boost')">Купити</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-icon boost-green">⚡<div class="shop-card-price"><span class="dot"></span>600</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">XP Буст x5</div>
+          <div class="shop-card-desc">Досвід x5</div>
+          <button class="shop-card-btn" onclick="openBuy('XP Буст x5',600,'boost')">Купити</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-icon boost-green">⚡<div class="shop-card-price"><span class="dot"></span>1000</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">XP Буст x10</div>
+          <div class="shop-card-desc">Досвід x10</div>
+          <button class="shop-card-btn" onclick="openBuy('XP Буст x10',1000,'boost')">Купити</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-icon boost-yellow">💰<div class="shop-card-price"><span class="dot"></span>400</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">Монети x2</div>
+          <div class="shop-card-desc">Удвоює монети</div>
+          <button class="shop-card-btn" onclick="openBuy('Монети x2',400,'boost')">Купити</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-icon boost-yellow">💰<div class="shop-card-price"><span class="dot"></span>800</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">Монети x5</div>
+          <div class="shop-card-desc">Монети x5</div>
+          <button class="shop-card-btn" onclick="openBuy('Монети x5',800,'boost')">Купити</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKINS -->
+  <div class="shop-section fade-in-3">
+    <div class="shop-section-title">🎨 Скіни</div>
+    <div class="shop-grid-4">
+      <div class="shop-card">
+        <div class="shop-card-icon skin-purple">👤<div class="shop-card-price"><span class="dot"></span>200</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">Скін: Neon Warrior</div>
+          <div class="shop-card-desc">Пасковий воїн</div>
+          <button class="shop-card-btn" onclick="openBuy('Скін: Neon Warrior',200,'skin')">Купити</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-icon skin-purple">👤<div class="shop-card-price"><span class="dot"></span>250</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">Скін: Cyber Ninja</div>
+          <div class="shop-card-desc">Кібер-ніндзя</div>
+          <button class="shop-card-btn" onclick="openBuy('Скін: Cyber Ninja',250,'skin')">Купити</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-icon skin-purple">👤<div class="shop-card-price"><span class="dot"></span>300</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">Скін: Space Ranger</div>
+          <div class="shop-card-desc">Космічний рейджер</div>
+          <button class="shop-card-btn" onclick="openBuy('Скін: Space Ranger',300,'skin')">Купити</button>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-card-icon skin-purple">👤<div class="shop-card-price"><span class="dot"></span>350</div></div>
+        <div class="shop-card-body">
+          <div class="shop-card-name">Скін: Dark Knight</div>
+          <div class="shop-card-desc">Темний рицар</div>
+          <button class="shop-card-btn" onclick="openBuy('Скін: Dark Knight',350,'skin')">Купити</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="buy-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="m-title">Підтвердити покупку</div>
+    <div class="modal-desc" id="m-desc">Придбати товар за монети?</div>
+    <div class="modal-price" id="m-price">🪙 000</div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="closeBuy()">Скасувати</button>
+      <button class="btn btn-red" id="m-confirm" onclick="confirmBuy()">✅ Підтвердити</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer class="footer">© 2024 Game Portal. Усі права захищені.</footer>
+
+<script>
+let balance = 10850, pendingItem = null, pendingPrice = 0;
+
+function openBuy(name, price, type){
+  pendingItem=name; pendingPrice=price;
+  document.getElementById('m-title').textContent='Підтвердити покупку';
+  document.getElementById('m-desc').textContent=`Придбати "${name}" за ${price} монет?`;
+  document.getElementById('m-price').textContent=`🪙 ${price}`;
+  document.getElementById('buy-modal').classList.add('open');
+}
+function closeBuy(){ document.getElementById('buy-modal').classList.remove('open'); }
+function confirmBuy(){
+  if(pendingPrice>balance){ showToast('❌ Недостатньо монет!','error'); closeBuy(); return; }
+  balance-=pendingPrice;
+  document.getElementById('balance').textContent=balance.toLocaleString('uk');
+  document.getElementById('nav-coins').textContent=balance.toLocaleString('uk');
+  closeBuy();
+  showToast(`✅ "${pendingItem}" придбано!`,'success');
+}
+document.getElementById('buy-modal').addEventListener('click',e=>{ if(e.target.id==='buy-modal') closeBuy(); });
+
+function showToast(msg, type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Двофакторна автентифікація</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles/main.css"/>
+  <style>
+    body {
+      background: #050505; display: flex; flex-direction: column;
+      min-height: 100vh; position: relative; overflow: hidden;
+    }
+
+    /* BG */
+    .bg-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+    .bg-glow-top {
+      position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(204,34,0,0.06) 0%, transparent 70%);
+    }
+    .bg-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(204,34,0,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(204,34,0,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .bg-vignette {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, #050505 100%);
+    }
+
+    /* NAV */
+    .mini-nav {
+      position: relative; z-index: 10;
+      height: 52px; display: flex; align-items: center; padding: 0 24px;
+      background: rgba(5,5,5,0.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .mini-nav-logo { font-size: 16px; font-weight: 900; color: #fff; }
+    .mini-nav-logo span { color: #cc2200; }
+    .mini-nav-status { margin-left: 12px; display: flex; align-items: center; gap: 5px; font-size: 11px; color: #444; }
+    .mini-nav-right { margin-left: auto; display: flex; gap: 6px; }
+    .mini-nav-link { font-size: 13px; color: #555; padding: 5px 10px; border-radius: 5px; transition: all 0.18s; }
+    .mini-nav-link:hover { color: #aaa; }
+
+    /* WRAP */
+    .twofa-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 40px 20px; position: relative; z-index: 1;
+    }
+
+    /* CARD */
+    .twofa-card {
+      width: 100%; max-width: 420px;
+      background: rgba(14,14,14,0.98);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px; padding: 40px 36px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(204,34,0,0.04);
+      animation: fadeInUp 0.4s ease; text-align: center;
+    }
+
+    /* SHIELD ICON */
+    .shield-wrap {
+      position: relative; display: inline-block; margin-bottom: 24px;
+    }
+    .shield-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: rgba(204,34,0,0.1);
+      border: 2px solid rgba(204,34,0,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin: 0 auto;
+      animation: shield-pulse 3s ease-in-out infinite;
+    }
+    @keyframes shield-pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(204,34,0,0.2); }
+      50%      { box-shadow: 0 0 0 14px rgba(204,34,0,0); }
+    }
+    .shield-ring {
+      position: absolute; inset: -8px; border-radius: 50%;
+      border: 1px solid rgba(204,34,0,0.1);
+      animation: ring-expand 3s ease-in-out infinite;
+    }
+    @keyframes ring-expand {
+      0%,100% { transform: scale(1); opacity: 0.6; }
+      50%      { transform: scale(1.1); opacity: 0; }
+    }
+
+    .twofa-title { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+    .twofa-sub { font-size: 13px; color: #555; margin-bottom: 10px; line-height: 1.5; }
+    .twofa-user {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 14px; border-radius: 20px;
+      background: rgba(255,255,255,0.04); border: 1px solid #222;
+      font-size: 12px; font-weight: 700; color: #aaa; margin-bottom: 28px;
+    }
+    .twofa-user .user-dot { width: 7px; height: 7px; border-radius: 50%; background: #4caf50; box-shadow: 0 0 6px #4caf50; }
+
+    /* CODE INPUT */
+    .code-inputs {
+      display: flex; gap: 10px; justify-content: center; margin-bottom: 10px;
+    }
+    .code-digit {
+      width: 52px; height: 60px; border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 2px solid rgba(255,255,255,0.08);
+      color: #fff; font-size: 24px; font-weight: 900;
+      text-align: center; font-family: 'Inter', monospace;
+      transition: all 0.18s; outline: none; caret-color: #cc2200;
+    }
+    .code-digit:focus {
+      border-color: rgba(204,34,0,0.6);
+      background: rgba(204,34,0,0.08);
+      box-shadow: 0 0 0 3px rgba(204,34,0,0.12);
+    }
+    .code-digit.filled {
+      border-color: rgba(204,34,0,0.35);
+      background: rgba(204,34,0,0.06);
+    }
+    .code-digit.error-digit {
+      border-color: rgba(204,34,0,0.8) !important;
+      animation: shake 0.4s ease;
+      background: rgba(204,34,0,0.12) !important;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-4px); }
+      40%,80%  { transform: translateX(4px); }
+    }
+    .code-digit.success-digit {
+      border-color: rgba(76,175,80,0.6) !important;
+      background: rgba(76,175,80,0.08) !important;
+      color: #4caf50;
+    }
+
+    .code-hint { font-size: 11px; color: #444; margin-bottom: 24px; }
+    .code-hint span { color: #cc2200; }
+
+    /* TIMER */
+    .code-timer {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      margin-bottom: 20px;
+    }
+    .timer-ring-wrap { position: relative; width: 32px; height: 32px; }
+    .timer-ring { transform: rotate(-90deg); }
+    .timer-ring-bg { fill: none; stroke: #1e1e1e; stroke-width: 3; }
+    .timer-ring-fill { fill: none; stroke: #cc2200; stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+    .timer-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #cc2200; }
+    .timer-text { font-size: 12px; color: #555; }
+    .timer-text span { color: #aaa; font-weight: 600; }
+
+    /* ACTIONS */
+    .twofa-btn {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg,#cc2200,#e03300);
+      border: none; border-radius: 9px;
+      color: #fff; font-size: 14px; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: all 0.18s;
+      margin-bottom: 14px; letter-spacing: 0.3px;
+    }
+    .twofa-btn:hover { background: linear-gradient(135deg,#e03300,#ff4400); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(204,34,0,0.4); }
+    .twofa-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .twofa-actions { display: flex; gap: 10px; margin-bottom: 20px; }
+    .action-btn {
+      flex: 1; padding: 9px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.18s;
+    }
+    .action-btn.resend {
+      background: transparent; border: 1px solid #252525; color: #666;
+    }
+    .action-btn.resend:hover:not(:disabled) { border-color: #333; color: #aaa; }
+    .action-btn.resend:disabled { opacity: 0.4; cursor: not-allowed; }
+    .action-btn.alt {
+      background: transparent; border: 1px solid #252525; color: #666;
+    }
+    .action-btn.alt:hover { border-color: #333; color: #aaa; }
+
+    /* ERROR MSG */
+    .twofa-error {
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 16px;
+      background: rgba(204,34,0,0.08); border: 1px solid rgba(204,34,0,0.2);
+      font-size: 12px; color: #e03300; display: none;
+    }
+    .twofa-error.show { display: block; animation: fadeInUp 0.2s ease; }
+
+    /* TRUST DEVICE */
+    .trust-check { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 20px; cursor: pointer; }
+    .trust-check input[type=checkbox] { display: none; }
+    .trust-box {
+      width: 16px; height: 16px; border-radius: 4px;
+      border: 2px solid #2a2a2a; background: transparent;
+      display: flex; align-items: center; justify-content: center; transition: all 0.18s;
+    }
+    .trust-check input:checked + .trust-box { background: #cc2200; border-color: #cc2200; }
+    .trust-check input:checked + .trust-box::after { content: '✓'; font-size: 9px; color: #fff; font-weight: 900; }
+    .trust-text { font-size: 12px; color: #555; }
+
+    .back-link { font-size: 12px; color: #444; transition: color 0.18s; }
+    .back-link:hover { color: #888; }
+
+    /* METHOD SWITCH */
+    .method-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85); z-index: 2000;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+    .method-modal.open { display: flex; }
+    .method-box {
+      background: #141414; border: 1px solid #252525; border-radius: 16px;
+      padding: 28px; width: 100%; max-width: 360px; animation: fadeInUp 0.25s ease;
+    }
+    .method-title { font-size: 16px; font-weight: 800; margin-bottom: 16px; }
+    .method-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 16px; border-radius: 10px;
+      border: 1px solid #222; background: transparent;
+      margin-bottom: 8px; cursor: pointer; transition: all 0.18s; width: 100%;
+      font-family: inherit;
+    }
+    .method-option:hover { border-color: #333; background: rgba(255,255,255,0.03); }
+    .method-option.selected { border-color: rgba(204,34,0,0.4); background: rgba(204,34,0,0.06); }
+    .method-icon { font-size: 22px; flex-shrink: 0; }
+    .method-info { text-align: left; }
+    .method-name { font-size: 13px; font-weight: 700; color: #e8e8e8; }
+    .method-desc { font-size: 11px; color: #555; margin-top: 2px; }
+    .method-close { margin-top: 14px; width: 100%; padding: 9px; border-radius: 8px; background: transparent; border: 1px solid #252525; color: #666; font-size: 13px; cursor: pointer; font-family: inherit; transition: all 0.18s; }
+    .method-close:hover { border-color: #333; color: #aaa; }
+
+    .twofa-footer { position: relative; z-index: 1; text-align: center; padding: 16px; font-size: 12px; color: #1e1e1e; }
+  </style>
+
+<script src="scripts/theme.js"></script>
+<script src="scripts/settings.js"></script>
+</head>
+<body>
+
+<div class="bg-layer">
+  <div class="bg-glow-top"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-vignette"></div>
+</div>
+
+<nav class="mini-nav">
+  <div class="mini-nav-logo">F<span>Society</span>X</div>
+  <div class="mini-nav-status"><span class="status-dot"></span><span>FSocietyX Онлайн</span></div>
+  <div class="mini-nav-right">
+    <a href="dashboard.html" class="mini-nav-link">Головна</a>
+    <a href="login.html" class="mini-nav-link">← Назад до входу</a>
+  </div>
+</nav>
+
+<div class="twofa-wrap">
+  <div class="twofa-card">
+
+    <!-- SHIELD -->
+    <div class="shield-wrap">
+      <div class="shield-ring"></div>
+      <div class="shield-icon">🛡️</div>
+    </div>
+
+    <h1 class="twofa-title">Двофакторна автентифікація</h1>
+    <p class="twofa-sub">Введіть 6-значний код з вашого<br/>додатку автентифікатора</p>
+
+    <div class="twofa-user">
+      <span class="user-dot"></span>
+      <span>huhha</span>
+      <span style="color:#444">•</span>
+      <span>dbo***@gmail.com</span>
+    </div>
+
+    <!-- CODE INPUT -->
+    <div class="code-inputs" id="code-inputs">
+      <input type="text" class="code-digit" maxlength="1" id="d0" inputmode="numeric"/>
+      <input type="text" class="code-digit" maxlength="1" id="d1" inputmode="numeric"/>
+      <input type="text" class="code-digit" maxlength="1" id="d2" inputmode="numeric"/>
+      <input type="text" class="code-digit" maxlength="1" id="d3" inputmode="numeric"/>
+      <input type="text" class="code-digit" maxlength="1" id="d4" inputmode="numeric"/>
+      <input type="text" class="code-digit" maxlength="1" id="d5" inputmode="numeric"/>
+    </div>
+
+    <p class="code-hint">Код дійсний <span id="hint-time">30</span> секунд. Не діліться ним з нікими.</p>
+
+    <!-- CIRCULAR TIMER -->
+    <div class="code-timer">
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" width="32" height="32" viewBox="0 0 32 32">
+          <circle class="timer-ring-bg" cx="16" cy="16" r="13"/>
+          <circle class="timer-ring-fill" id="timer-arc" cx="16" cy="16" r="13" stroke-dasharray="81.68" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timer-num">30</div>
+      </div>
+      <div class="timer-text">Код оновиться через <span id="timer-text-val">30</span> сек</div>
+    </div>
+
+    <!-- ERROR -->
+    <div class="twofa-error" id="twofa-error">❌ Невірний код. Спробуйте ще раз.</div>
+
+    <!-- SUBMIT -->
+    <button class="twofa-btn" id="verify-btn" onclick="verifyCode()" disabled>🔓 Підтвердити</button>
+
+    <!-- TRUST + ACTIONS -->
+    <label class="trust-check">
+      <input type="checkbox" id="trust-device"/>
+      <div class="trust-box"></div>
+      <span class="trust-text">Довіряти цьому пристрою на 30 днів</span>
+    </label>
+
+    <div class="twofa-actions">
+      <button class="action-btn resend" id="resend-btn" disabled onclick="resendCode()">
+        ↺ Надіслати ще раз (<span id="resend-countdown">60</span>с)
+      </button>
+      <button class="action-btn alt" onclick="openMethod()">⚙️ Інший метод</button>
+    </div>
+
+    <a href="login.html" class="back-link">← Повернутись до входу</a>
+
+  </div>
+</div>
+
+<!-- METHOD MODAL -->
+<div class="method-modal" id="method-modal">
+  <div class="method-box">
+    <div class="method-title">🔑 Обрати метод 2FA</div>
+    <button class="method-option selected" onclick="selectMethod(this,'app')">
+      <span class="method-icon">📱</span>
+      <div class="method-info">
+        <div class="method-name">Додаток автентифікатора</div>
+        <div class="method-desc">Google Authenticator, Authy, тощо</div>
+      </div>
+    </button>
+    <button class="method-option" onclick="selectMethod(this,'sms')">
+      <span class="method-icon">💬</span>
+      <div class="method-info">
+        <div class="method-name">SMS-код</div>
+        <div class="method-desc">Надіслати код на +38***7890</div>
+      </div>
+    </button>
+    <button class="method-option" onclick="selectMethod(this,'email')">
+      <span class="method-icon">📧</span>
+      <div class="method-info">
+        <div class="method-name">Email-код</div>
+        <div class="method-desc">Надіслати на dbo***@gmail.com</div>
+      </div>
+    </button>
+    <button class="method-option" onclick="selectMethod(this,'backup')">
+      <span class="method-icon">🔑</span>
+      <div class="method-info">
+        <div class="method-name">Резервний код</div>
+        <div class="method-desc">Використати одноразовий ключ</div>
+      </div>
+    </button>
+    <button class="method-close" onclick="closeMethod()">Закрити</button>
+  </div>
+</div>
+
+<footer class="twofa-footer">© 2024 Game Portal. Усі права захищені.</footer>
+
+<script>
+  const digits = Array.from({length:6},(_,i)=>document.getElementById(`d${i}`));
+  let codeTimerVal = 30;
+  let resendVal = 60;
+  const CIRCUMFERENCE = 81.68;
+
+  // DIGIT INPUT LOGIC
+  digits.forEach((d,i)=>{
+    d.addEventListener('input',e=>{
+      const val=e.target.value.replace(/\D/g,'');
+      d.value=val.slice(-1);
+      if(val&&i<5) digits[i+1].focus();
+      updateFilled();
+      checkAllFilled();
+    });
+    d.addEventListener('keydown',e=>{
+      if(e.key==='Backspace'&&!d.value&&i>0){ digits[i-1].focus(); digits[i-1].value=''; updateFilled(); }
+      if(e.key==='ArrowLeft'&&i>0) digits[i-1].focus();
+      if(e.key==='ArrowRight'&&i<5) digits[i+1].focus();
+    });
+    d.addEventListener('paste',e=>{
+      e.preventDefault();
+      const paste=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'');
+      for(let j=0;j<6&&j<paste.length;j++){ digits[j].value=paste[j]; }
+      if(paste.length>=6) digits[5].focus();
+      else if(paste.length>0) digits[Math.min(paste.length,5)].focus();
+      updateFilled(); checkAllFilled();
+    });
+  });
+
+  function updateFilled(){
+    digits.forEach(d=>{
+      d.classList.toggle('filled',!!d.value);
+      d.classList.remove('error-digit','success-digit');
+    });
+  }
+  function checkAllFilled(){
+    const all=digits.every(d=>d.value!=='');
+    document.getElementById('verify-btn').disabled=!all;
+  }
+
+  // CODE TIMER (30s rotation)
+  const arc=document.getElementById('timer-arc');
+  const timerNum=document.getElementById('timer-num');
+  const hintTime=document.getElementById('hint-time');
+  function tickCode(){
+    if(codeTimerVal<=0){ codeTimerVal=30; }
+    codeTimerVal--;
+    const offset=CIRCUMFERENCE*(1-codeTimerVal/30);
+    arc.style.strokeDashoffset=offset;
+    timerNum.textContent=codeTimerVal;
+    document.getElementById('timer-text-val').textContent=codeTimerVal;
+    hintTime.textContent=codeTimerVal;
+    arc.style.stroke=codeTimerVal<=10?'#ff9800':'#cc2200';
+  }
+  const codeInterval=setInterval(tickCode,1000);
+
+  // RESEND COUNTDOWN (60s)
+  const resendBtn=document.getElementById('resend-btn');
+  const resendCd=document.getElementById('resend-countdown');
+  function tickResend(){
+    if(resendVal<=0){
+      clearInterval(resendInterval);
+      resendBtn.disabled=false;
+      resendBtn.innerHTML='↺ Надіслати ще раз';
+      return;
+    }
+    resendVal--;
+    resendCd.textContent=resendVal;
+  }
+  const resendInterval=setInterval(tickResend,1000);
+
+  function resendCode(){
+    if(resendBtn.disabled) return;
+    resendBtn.disabled=true;
+    resendVal=60;
+    resendBtn.innerHTML='↺ Надіслати ще раз (<span id="resend-countdown">60</span>с)';
+    const interval2=setInterval(()=>{
+      resendVal--;
+      const el2=document.getElementById('resend-countdown');
+      if(el2) el2.textContent=resendVal;
+      if(resendVal<=0){ clearInterval(interval2); resendBtn.disabled=false; resendBtn.innerHTML='↺ Надіслати ще раз'; }
+    },1000);
+    // Flash hint
+    const err=document.getElementById('twofa-error');
+    err.style.background='rgba(76,175,80,0.08)';
+    err.style.borderColor='rgba(76,175,80,0.2)';
+    err.style.color='#4caf50';
+    err.textContent='✅ Новий код надіслано!';
+    err.classList.add('show');
+    setTimeout(()=>{ err.classList.remove('show'); err.style=''; },3000);
+  }
+
+  // VERIFY
+  function verifyCode(){
+    const code=digits.map(d=>d.value).join('');
+    const btn=document.getElementById('verify-btn');
+    btn.textContent='⏳ Перевіряємо...'; btn.disabled=true;
+
+    setTimeout(()=>{
+      // Demo: "123456" or any 6-digit is success
+      if(code==='123456'||code.length===6&&Math.random()>0.3){
+        // SUCCESS
+        digits.forEach(d=>d.classList.add('success-digit'));
+        btn.textContent='✅ Перевірено!';
+        btn.style.background='linear-gradient(135deg,#1b5e20,#4caf50)';
+        setTimeout(()=>{ location.href='dashboard.html'; },800);
+      } else {
+        // ERROR
+        digits.forEach(d=>d.classList.add('error-digit'));
+        document.getElementById('twofa-error').classList.add('show');
+        btn.textContent='🔓 Підтвердити'; btn.disabled=false;
+        setTimeout(()=>{
+          digits.forEach(d=>{ d.classList.remove('error-digit'); d.value=''; });
+          updateFilled(); checkAllFilled();
+          digits[0].focus();
+        },1000);
+      }
+    },700);
+  }
+
+  // AUTO-SUBMIT when all filled
+  digits[5].addEventListener('input',()=>{ setTimeout(()=>{ if(digits.every(d=>d.value)) verifyCode(); },200); });
+
+  // METHOD MODAL
+  function openMethod(){ document.getElementById('method-modal').classList.add('open'); }
+  function closeMethod(){ document.getElementById('method-modal').classList.remove('open'); }
+  function selectMethod(el,type){
+    document.querySelectorAll('.method-option').forEach(m=>m.classList.remove('selected'));
+    el.classList.add('selected');
+    setTimeout(()=>{ closeMethod(); digits.forEach(d=>{d.value='';d.className='code-digit';}); digits[0].focus(); },200);
+  }
+  document.getElementById('method-modal').addEventListener('click',e=>{ if(e.target.id==='method-modal') closeMethod(); });
+
+  // Focus first digit on load
+  setTimeout(()=>digits[0].focus(),100);
+</script>
+</body>
+</html>

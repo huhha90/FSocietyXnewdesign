@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FSocietyX — Підписка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../styles/main.css"/>
+  <style>
+    .sub-content { max-width:600px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+
+    /* COUNTDOWN CARD */
+    .countdown-card {
+      background:#141414; border:1px solid #222; border-radius:14px;
+      overflow:hidden; text-align:center;
+    }
+    .countdown-inner { padding:32px 28px; }
+    .countdown-label { font-size:11px; font-weight:700; color:#555; text-transform:uppercase; letter-spacing:1px; margin-bottom:20px; }
+
+    .countdown-display { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:16px; }
+    .cd-unit { text-align:center; }
+    .cd-value { font-size:48px; font-weight:900; line-height:1; color:#4caf50; text-shadow:0 0 20px rgba(76,175,80,0.4); }
+    .cd-label { font-size:10px; color:#555; text-transform:uppercase; letter-spacing:0.5px; margin-top:3px; }
+    .cd-sep { font-size:36px; font-weight:900; color:#333; padding-bottom:16px; }
+
+    .sub-type-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 14px; background:rgba(0,188,212,0.12); border:1px solid rgba(0,188,212,0.2); border-radius:20px; font-size:11px; font-weight:800; color:#00bcd4; margin-bottom:20px; }
+
+    .countdown-footer { border-top:1px solid #1e1e1e; padding:16px 28px; }
+
+    /* SUB CARD */
+    .sub-card { background:#141414; border:1px solid #222; border-radius:12px; overflow:hidden; }
+    .sub-card-header { padding:14px 18px; border-bottom:1px solid #1e1e1e; font-size:13px; font-weight:800; display:flex; align-items:center; gap:7px; }
+    .sub-card-body { padding:18px; }
+    .sub-input-desc { font-size:11px; color:#555; margin-bottom:12px; line-height:1.5; }
+    .sub-input {
+      width:100%; padding:11px 14px;
+      background:rgba(255,255,255,0.03); border:1px solid #252525;
+      border-radius:8px; color:#e8e8e8; font-size:13px; font-family:inherit;
+      transition:0.18s; outline:none; margin-bottom:12px;
+    }
+    .sub-input:focus { border-color:rgba(204,34,0,0.4); box-shadow:0 0 0 3px rgba(204,34,0,0.08); }
+    .sub-input::placeholder { color:#333; }
+
+    /* HISTORY */
+    .history-table { display:flex; flex-direction:column; }
+    .history-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 0; border-bottom:1px solid #1a1a1a; font-size:12px;
+    }
+    .history-row:last-child { border-bottom:none; }
+    .history-type { font-weight:700; display:flex; align-items:center; gap:6px; }
+    .history-dur { color:#555; }
+    .history-date { color:#444; }
+    .history-badge { padding:2px 8px; border-radius:10px; font-size:10px; font-weight:700; background:rgba(0,188,212,0.12); color:#00bcd4; }
+  </style>
+
+<script src="../scripts/theme.js"></script>
+<script src="../scripts/settings.js"></script>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-logo">F<span>Society</span>X</a>
+    <div class="nav-status"><span class="status-dot"></span><span>FSocietyX Онлайн</span></div>
+    <div class="nav-links">
+      <a href="../dashboard.html" class="nav-link">Головна</a>
+      
+      <a href="shop.html" class="nav-link">Магазин</a>
+      <a href="leaderboard.html" class="nav-link">Лідерборд</a>
+      <a href="inventory.html" class="nav-link">Інвентар</a>
+      <a href="subscription.html" class="nav-link active">Підписка</a>
+      <a href="achievements.html" class="nav-link">Досягнення</a>
+      <a href="games.html" class="nav-link">Ігри</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-stats">
+      <div class="nav-stat">🪙 10850</div>
+      <span class="nav-badge vip">VIP</span>
+      <div class="nav-user-dropdown" tabindex="0">
+        <div class="nav-user-toggle">
+          <div class="nav-user-av" id="nav-av-mini">H</div>
+          <span class="nav-user-name">huhha</span>
+          <span class="nav-user-arrow">▼</span>
+        </div>
+        <div class="nav-user-menu">
+          <div class="nu-item" onclick="location.href='profile.html'">👤 Мій профіль</div>
+          <div class="nu-item" onclick="location.href='inventory.html'">🎒 Інвентар</div>
+          <div class="nu-divider"></div>
+          <div class="nu-label">Інші акаунти</div>
+          <div class="nu-item">
+             <div class="nu-av av-alt">S</div>
+             <span>sladka_buloska</span>
+          </div>
+          <div class="nu-item">
+             <div class="nu-av" style="background:linear-gradient(135deg,#cc2200,#ff4400)">A</div>
+             <span>admin</span>
+          </div>
+          <div class="nu-item text-red" onclick="location.href='../login.html'">+ Додати акаунт</div>
+          <div class="nu-item" onclick="openSettings()">⚙️ Налаштування</div>
+          <div class="nu-divider"></div>
+          <div class="nu-item" onclick="location.href='../index.html'">↪️ Вихід</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="page-container">
+  <div class="page-header fade-in">
+    <div class="page-title">🔔 Підписка</div>
+    <div style="font-size:13px;color:#555">Управління підпискою FSocietyX</div>
+  </div>
+
+  <div class="sub-content">
+
+    <!-- COUNTDOWN -->
+    <div class="countdown-card fade-in-1">
+      <div class="countdown-inner">
+        <div class="countdown-label">Закінчиться через</div>
+        <div class="countdown-display">
+          <div class="cd-unit">
+            <div class="cd-value" id="cd-days">28</div>
+            <div class="cd-label">днів</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit">
+            <div class="cd-value" id="cd-hours">01</div>
+            <div class="cd-label">год</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit">
+            <div class="cd-value" id="cd-mins">45</div>
+            <div class="cd-label">хв</div>
+          </div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit">
+            <div class="cd-value" id="cd-secs">49</div>
+            <div class="cd-label">сек</div>
+          </div>
+        </div>
+        <div class="sub-type-badge">💎 month</div>
+      </div>
+      <div class="countdown-footer">
+        <button class="btn btn-red btn-full btn-lg" onclick="openPremiumModal()">💎 Купити / Продовжити Premium</button>
+      </div>
+    </div>
+
+    <!-- ACTIVATE CODE -->
+    <div class="sub-card fade-in-2">
+      <div class="sub-card-header">🔑 Активація коду</div>
+      <div class="sub-card-body">
+        <div class="sub-input-desc">Введіть код підписки у форматі: XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX</div>
+        <input type="text" class="sub-input" placeholder="Введіть код" id="code-input" maxlength="39"/>
+        <button class="btn btn-red btn-full" onclick="activateCode()">✅ Активувати</button>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="sub-card fade-in-3">
+      <div class="sub-card-header">📋 Історія підписок</div>
+      <div class="sub-card-body" style="padding:10px 18px">
+        <div class="history-table">
+          <div class="history-row">
+            <div class="history-type"><span class="history-badge">month</span> month</div>
+            <div class="history-dur">→ 30 днів</div>
+            <div class="history-date">12.06.2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">© 2024 Game Portal. Усі права захищені.</footer>
+
+<script>
+let balance = 10850;
+
+  // Countdown — start from 28d 1h 45m 49s
+  let total = (28*24*3600) + (1*3600) + (45*60) + 49;
+  function tick(){
+    if(total<=0){ clearInterval(timer); return; }
+    total--;
+    const d=Math.floor(total/86400);
+    const h=Math.floor((total%86400)/3600);
+    const m=Math.floor((total%3600)/60);
+    const s=total%60;
+    document.getElementById('cd-days').textContent=String(d).padStart(2,'0');
+    document.getElementById('cd-hours').textContent=String(h).padStart(2,'0');
+    document.getElementById('cd-mins').textContent=String(m).padStart(2,'0');
+    document.getElementById('cd-secs').textContent=String(s).padStart(2,'0');
+  }
+  const timer=setInterval(tick,1000);
+
+  function activateCode(){
+    const val=document.getElementById('code-input').value.trim();
+    if(!val){ alert('Введіть код!'); return; }
+    alert('✅ Код активовано успішно!');
+    document.getElementById('code-input').value='';
+  }
+
+  // Format code input automatically
+  document.getElementById('code-input').addEventListener('input', function(){
+    let v=this.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+    let formatted='';
+    for(let i=0;i<v.length;i++){ if(i>0&&i%4===0&&formatted.length<39)formatted+='-'; formatted+=v[i]; }
+    this.value=formatted;
+  });
+</script>
+
+<!-- PREMIUM MODAL -->
+<style>
+.premium-modal {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.85); z-index:2000;
+  align-items:center; justify-content:center;
+  backdrop-filter:blur(6px);
+}
+.premium-modal.open { display:flex; }
+.premium-box {
+  background:var(--bg-card); border:1px solid var(--border-color);
+  border-radius:16px; padding:32px; width:100%; max-width:480px;
+  animation:fadeInUp 0.3s ease; color:var(--text-primary);
+  max-height: 90vh; overflow-y:auto;
+}
+.prem-title { font-size:22px; font-weight:900; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.prem-sub { font-size:12px; color:var(--text-secondary); margin-bottom:20px; line-height:1.5; }
+
+.prem-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:20px; }
+.prem-opt {
+  padding:12px; border-radius:10px; background:rgba(255,255,255,0.03);
+  border:1px solid var(--border-color); text-align:center; cursor:pointer;
+  transition:0.2s;
+}
+.prem-opt:hover { background:rgba(255,255,255,0.06); }
+.prem-opt.active { background:rgba(0,188,212,0.1); border-color:#00bcd4; box-shadow:0 0 10px rgba(0,188,212,0.2); }
+.prem-opt-days { font-size:18px; font-weight:900; margin-bottom:4px; }
+.prem-opt-price { font-size:11px; color:var(--accent-gold); font-weight:700; }
+
+.prem-pay-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+.prem-pay-btn {
+  padding:12px; border-radius:10px; background:rgba(255,255,255,0.03);
+  border:1px solid var(--border-color); text-align:center; cursor:pointer;
+  transition:0.2s; font-size:13px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.prem-pay-btn:hover { background:rgba(255,255,255,0.06); }
+.prem-pay-btn.active { border-color:var(--accent-color); background:var(--accent-glow); }
+.prem-pay-icon { font-size:24px; }
+
+.prem-email-wrap { margin-bottom:20px; }
+.prem-email-wrap label { font-size:11px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; margin-bottom:6px; display:block; }
+.prem-email-wrap input { width:100%; padding:10px; border-radius:8px; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); color:#fff; }
+
+.prem-close-top { position:absolute; top:16px; right:16px; cursor:pointer; font-size:20px; color:#666; }
+.prem-close-top:hover { color:#fff; }
+
+#prem-success { display:none; text-align:center; padding:20px 0; }
+#prem-success-icon { font-size:48px; color:#4caf50; margin-bottom:12px; }
+#prem-success-text { font-size:14px; margin-bottom:20px; line-height:1.5; }
+</style>
+
+<div class="premium-modal" id="modal-premium">
+  <div class="premium-box" style="position:relative;">
+    <div class="prem-close-top" onclick="closePremiumModal()">✕</div>
+    
+    <div id="prem-form-view">
+      <div class="prem-title">💎 Купити Premium</div>
+      <div class="prem-sub">Отримайте VIP-значок, збільшений множник досвіду та ексклюзивні знижки в магазині.</div>
+      
+      <div class="prem-email-wrap">
+        <label>Тривалість підписки</label>
+        <div class="prem-grid" id="prem-days-grid">
+          <div class="prem-opt active" data-days="3" data-price="2.99" onclick="selectPremDays(this)">
+            <div class="prem-opt-days">3 дні</div>
+            <div class="prem-opt-price">2.99$</div>
+          </div>
+          <div class="prem-opt" data-days="7" data-price="5.99" onclick="selectPremDays(this)">
+            <div class="prem-opt-days">7 днів</div>
+            <div class="prem-opt-price">5.99$</div>
+          </div>
+          <div class="prem-opt" data-days="30" data-price="14.99" onclick="selectPremDays(this)">
+            <div class="prem-opt-days">30 днів</div>
+            <div class="prem-opt-price">14.99$</div>
+          </div>
+          <div class="prem-opt" data-days="90" data-price="39.99" onclick="selectPremDays(this)">
+            <div class="prem-opt-days">90 днів</div>
+            <div class="prem-opt-price">39.99$</div>
+          </div>
+          <div class="prem-opt" data-days="120" data-price="49.99" onclick="selectPremDays(this)">
+            <div class="prem-opt-days">120 днів</div>
+            <div class="prem-opt-price">49.99$</div>
+          </div>
+          <div class="prem-opt" data-days="180" data-price="69.99" onclick="selectPremDays(this)">
+            <div class="prem-opt-days">180 днів</div>
+            <div class="prem-opt-price">69.99$</div>
+          </div>
+          <div class="prem-opt" data-days="365" data-price="119.99" onclick="selectPremDays(this)" style="grid-column: span 3;">
+            <div class="prem-opt-days">365 днів (Рік)</div>
+            <div class="prem-opt-price">119.99$ 🔥 Найвигідніше</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prem-email-wrap">
+        <label>Спосіб оплати</label>
+        <div class="prem-pay-grid">
+          <div class="prem-pay-btn active" data-pay="card" onclick="selectPremPay(this)">
+            <div class="prem-pay-icon">💳</div> Картою
+          </div>
+          <div class="prem-pay-btn" data-pay="crypto" onclick="selectPremPay(this)">
+            <div class="prem-pay-icon">₿</div> Криптовалютою
+          </div>
+        </div>
+      </div>
+
+      <div class="prem-email-wrap">
+        <label>Email для отримання коду</label>
+        <input type="email" id="prem-email" value="dboghets@gmail.com"/>
+      </div>
+
+      <button class="btn btn-red btn-full btn-lg" id="prem-submit-btn" onclick="submitPremium()">💳 Оплатити <span id="prem-total">2.99$</span></button>
+    </div>
+
+    <div id="prem-success">
+      <div id="prem-success-icon">✓</div>
+      <div class="prem-title" style="justify-content:center;">Успішна оплата!</div>
+      <div id="prem-success-text">Ми відправили код активації на вашу електронну пошту <b id="prem-success-email"></b>.<br><br>Скопіюйте код з листа та вставте його у поле "Активація коду" на цій сторінці.</div>
+      <button class="btn btn-outline btn-full" onclick="closePremiumModal()">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openPremiumModal() {
+  document.getElementById('modal-premium').classList.add('open');
+  document.getElementById('prem-form-view').style.display = 'block';
+  document.getElementById('prem-success').style.display = 'none';
+}
+function closePremiumModal() {
+  document.getElementById('modal-premium').classList.remove('open');
+}
+function selectPremDays(el) {
+  document.querySelectorAll('.prem-opt').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('prem-total').textContent = el.dataset.price + '
+</html>
+;
+}
+function selectPremPay(el) {
+  document.querySelectorAll('.prem-pay-btn').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+}
+function submitPremium() {
+  const btn = document.getElementById('prem-submit-btn');
+  const email = document.getElementById('prem-email').value;
+  
+  // Calculate price in coins. 1$ = 100 coins
+  const activeOpt = document.querySelector('.prem-opt.active');
+  const priceDollars = parseFloat(activeOpt.dataset.price);
+  const costCoins = Math.floor(priceDollars * 100);
+  
+  if (balance < costCoins) {
+    alert('❌ Недостатньо монет на балансі! Потрібно ' + costCoins + ' 🪙');
+    return;
+  }
+  
+  btn.innerHTML = '⏳ Обробка...';
+  btn.disabled = true;
+  
+  setTimeout(() => {
+    // Deduct coins
+    balance -= costCoins;
+    document.getElementById('nav-coins').textContent = balance.toLocaleString('uk');
+    
+    btn.innerHTML = '💳 Оплатити';
+    btn.disabled = false;
+    document.getElementById('prem-form-view').style.display = 'none';
+    document.getElementById('prem-success-email').textContent = email;
+    document.getElementById('prem-success').style.display = 'block';
+  }, 1500);
+}
+</script>
+
+</body>
+</html>
